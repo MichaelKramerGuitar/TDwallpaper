@@ -147,7 +147,7 @@ def feedback(name, target, first, x, y):
 
 
 mov = ensure(W, moviefileinTOP, 'footage', -400, 0)
-mov.par.file = 'private/pilot/clip12_chorus.mov'
+mov.par.file = 'private/pilot/clip12_pilot.mov'
 mov.par.playmode = 'specify'
 mov.par.indexunit = 'frames'
 mov.par.index.expr = 'op("/").time.frame - 1'
