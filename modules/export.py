@@ -109,6 +109,10 @@ def frame_start():
         if J['n'] > FRAMES:
             m.par.record = False
             _live()
+            J.update(state='closing', n=0)
+    elif s == 'closing':                                             # let Movie File Out cook on and close its file
+        J['n'] += 1
+        if J['n'] > 45:
             J['state'] = 'encode_next'
     elif s == 'encode_next':
         J['state'] = 'encode'
@@ -120,12 +124,13 @@ def frame_start():
     elif s == 'encode' and J['proc'].poll() is not None:
         op('/').time.play = bool(op.Wallpaper.par.Play.eval())
         ok = J['proc'].returncode == 0
-        J.update(state='idle', msg=('done: Exports/%s.mp4' % J['base']) if ok else 'encoding failed: ' + J['log'])
+        J.update(state='idle', msg='exported to the Exports folder' if ok else 'encoding failed, see the _log.txt in Exports')
         if ok:
             try:
                 os.remove(os.path.join(project.folder, 'Exports', J['base'] + '_raw.mov'))       # our own temporary file
             except OSError:
                 pass
+        op.Wallpaper.op('status').par.text = J['msg']
 
 
 def _encode():
@@ -149,6 +154,6 @@ def status():
     s = J['state']
     if s in ('warm', 'record'):
         return 'exporting  %d%%' % (100 * J['n'] / FRAMES)
-    if s.startswith('encode'):
+    if s == 'closing' or s.startswith('encode'):
         return 'making the mp4 ...'
     return J['msg']

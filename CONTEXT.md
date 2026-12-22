@@ -42,7 +42,14 @@ everything in `/project1/wallpaper` (op.Wallpaper) and the window. Shaders: `mod
 - **Looks:** dusk, ink, wash, echo (trails that drift outward and take the chord's colour), points (grains of light the
   drums shake loose). Look + Blend toward + Blend; Affect 0 = near-real, .6 = the full look, 1 = the music bends the picture.
 - **Tour:** a new look every 8 bars. Keys in the window: 1-5, shift+1-5, Space, T.
-- **Media** in `private/pilot/`: chorus.wav (2:26.0-3:37.8), clip12_hap.mov (clip 12 without the dashboard, stretched to the
+- **Export** (button in the window): warm-up, every frame of the chorus rendered in turn, then ffmpeg -> 1080p H.264 + the
+  chorus sound in `Exports/` (local only). Picture and sound verified to start on the same frame. After recording, let
+  Movie File Out cook ~45 frames before pausing the timeline, or its file stays unfinished.
+- **Settings:** `presets/*.json`, Load / Save in the window. `ink_drive` = Michael's find: Ink, Affect .51, Edges .43,
+  Calm .46, Bars ahead 3.39 (he likes 3 to 5).
+- **Plates:** the strip of clip 12 where number plates sit is median-filtered in the footage itself. Checked in Ink; check
+  Dusk and the wide format again before publishing those.
+- **Media** in `private/pilot/`: chorus.wav (2:26.0-3:37.8), clip12_clean_hap.mov (clip 12 without the dashboard, stretched to the
   chorus; Hap because MJPEG took ~39 ms a frame to decode), mics.json.
 
 ## Layout
@@ -53,10 +60,12 @@ copy here); `private/` is local only.
 - **Looks are switchable, not chosen yet:** a LOOK control in TouchDesigner (Dusk / Ink / Wash, plus a blend between
   them) so Michael can sample them against the music. He may want a more "affected" look: leave room for more.
 - Michael to confirm which mics were Tr1 / Tr2.
-- Next: export a take (9:16 and 16:9), then Fall. More looks: fluid (from td-live's Harmony Galaxy).
+- Next: join the bridge clips into one long drive (Michael's idea: a video loop of all the crossings), then Fall. More looks: fluid (from td-live's Harmony Galaxy).
 - TouchDesigner licence question to Derivative; Shorts over 1 min with a Content ID claim are blocked.
 
 ## Log
 - **2026-12-22 - session 1.** Repo, Dysphunktional chart, beat map, mic signals aligned, look study over clip 12. Michael checked the
   click ("right on") and confirmed the scales.
 - **2026-12-22 - session 1b.** First TouchDesigner build: five looks, edges from the real mics, control window.
+- **2026-12-22 - session 1c.** Michael found Ink with 3-5 bars ahead: "the music washing over me as I'm driving". Export and
+  saved settings; first export of the pilot chorus.
