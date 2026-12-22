@@ -1,0 +1,21 @@
+# Recordings, footage, stills, exports and leadsheet scans stay local.
+private/
+out/
+*.wav
+*.WAV
+*.mp3
+*.aif*
+*.mov
+*.MOV
+*.mp4
+*.png
+*.jpg
+*.jpeg
+*.pdf
+# TouchDesigner autosaves and crash files
+*.[0-9]*.toe
+Backup/
+CrashAutoSave.*
+*.dmp
+__pycache__/
+.pytest_cache/
