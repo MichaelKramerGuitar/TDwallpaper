@@ -34,6 +34,17 @@ point. A chord first shows small down the road and reaches the edge of the frame
 - `tools/look.py`: look study (dusk / ink / wash). `tools/click_check.py`: click over the excerpt.
 - 2:26.00 on the master = 202.10 s into raw recording 261218_194255.
 
+## The TouchDesigner build (TDwallpaper.toe)
+`exec(open(project.folder + '/scripts/build_wallpaper.py', encoding='utf-8').read(), globals())` builds or rebuilds
+everything in `/project1/wallpaper` (op.Wallpaper) and the window. Shaders: `modules/shaders/`; edit, then re-run.
+- **Clock:** the timeline is the chorus (2154 frames, 30 fps, loops). `modules/tick.py` turns time into a beat through the
+  beat map; sound, footage and visuals all follow the timeline, so pausing or scrubbing keeps them together.
+- **Looks:** dusk, ink, wash, echo (trails that drift outward and take the chord's colour), points (grains of light the
+  drums shake loose). Look + Blend toward + Blend; Affect 0 = near-real, .6 = the full look, 1 = the music bends the picture.
+- **Tour:** a new look every 8 bars. Keys in the window: 1-5, shift+1-5, Space, T.
+- **Media** in `private/pilot/`: chorus.wav (2:26.0-3:37.8), clip12_hap.mov (clip 12 without the dashboard, stretched to the
+  chorus; Hap because MJPEG took ~39 ms a frame to decode), mics.json.
+
 ## Layout
 `charts/`, `beatmaps/`, `tools/`, `tests/`; `tdlive/` is a snapshot of td-live's harmony code and palette (edit there,
 copy here); `private/` is local only.
@@ -42,9 +53,10 @@ copy here); `private/` is local only.
 - **Looks are switchable, not chosen yet:** a LOOK control in TouchDesigner (Dusk / Ink / Wash, plus a blend between
   them) so Michael can sample them against the music. He may want a more "affected" look: leave room for more.
 - Michael to confirm which mics were Tr1 / Tr2.
-- Then: TouchDesigner build (TDwallpaper.toe): beat-map clock, footage player, edge shader (port of look.py), export.
+- Next: export a take (9:16 and 16:9), then Fall. More looks: fluid (from td-live's Harmony Galaxy).
 - TouchDesigner licence question to Derivative; Shorts over 1 min with a Content ID claim are blocked.
 
 ## Log
 - **2026-12-22 - session 1.** Repo, Dysphunktional chart, beat map, mic signals aligned, look study over clip 12. Michael checked the
   click ("right on") and confirmed the scales.
+- **2026-12-22 - session 1b.** First TouchDesigner build: five looks, edges from the real mics, control window.

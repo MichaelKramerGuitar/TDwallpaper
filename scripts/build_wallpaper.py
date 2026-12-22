@@ -187,10 +187,10 @@ UI.par.bgcolorr = UI.par.bgcolorg = UI.par.bgcolorb = .06
 UI.par.bgalpha = 1
 pic = ensure(UI, containerCOMP, 'picture', 0, 0)
 pic.par.x, pic.par.y, pic.par.w, pic.par.h = 0, 0, 1080, 860
-pic.par.top = '../../wallpaper/out'
-pic.par.topfill = 'fitbest' if 'fitbest' in pic.par.topfill.menuNames else pic.par.topfill.menuNames[-1]
+pic.par.top = W.path + '/out'
+pic.par.topfill = 'best'
 pars = ensure(UI, parameterCOMP, 'controls', 0, -200)
-pars.par.x, pars.par.y, pars.par.w, pars.par.h = 1090, 130, 400, 720
+pars.par.x, pars.par.y, pars.par.w, pars.par.h = 1090, 560, 400, 290
 pars.par.op = W.path
 pars.par.builtin = False
 pars.par.custom = True
@@ -201,12 +201,13 @@ st.par.resolutionw, st.par.resolutionh = 400, 100
 st.par.fontsizex = 20
 st.par.bgalpha = 0
 info = ensure(UI, containerCOMP, 'where', 0, -400)
-info.par.x, info.par.y, info.par.w, info.par.h = 1090, 15, 400, 100
-info.par.top = '../../wallpaper/status'
+info.par.x, info.par.y, info.par.w, info.par.h = 1090, 440, 400, 100
+info.par.top = W.path + '/status'
 win = ensure(P, windowCOMP, 'window', 450, 0)
 win.par.winop = UI.path
 win.par.title = 'TDwallpaper'
 win.par.closeescape = False
+key.par.panels = UI.path                    # keys only count while the TDwallpaper window has the focus
 
 result = {'errors': {o.path: o.errors() for o in W.findChildren(depth=1) if o.errors()},
           'warnings': {o.path: o.warnings() for o in W.findChildren(depth=1) if o.warnings()}}
