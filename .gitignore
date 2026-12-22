@@ -19,3 +19,6 @@ CrashAutoSave.*
 *.dmp
 __pycache__/
 .pytest_cache/
+
+# Exports
+Exports/

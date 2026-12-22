@@ -2,6 +2,8 @@
 def onValueChange(par, prev):
     if par.name == 'Play':
         op('/').time.play = bool(par.eval())
+    elif par.name == 'Preset':
+        op.Wallpaper.op('export').module.load_settings(par.eval())
     return
 
 
@@ -9,6 +11,12 @@ def onPulse(par):
     if par.name == 'Restart':
         op('/').time.frame = 1
         op.Wallpaper.par.Play = True
+    elif par.name == 'Export':
+        op.Wallpaper.op('export').module.start()
+    elif par.name == 'Stopexport':
+        op.Wallpaper.op('export').module.cancel()
+    elif par.name == 'Savesettings':
+        op.Wallpaper.op('export').module.save_settings()
     return
 
 

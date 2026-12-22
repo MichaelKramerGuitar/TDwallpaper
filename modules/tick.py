@@ -7,6 +7,8 @@ _LAST = {}
 
 def onFrameStart(frame):
     W = op.Wallpaper
+    X = W.op('export').module
+    X.frame_start()
     mu = W.op('music').module
     t = (op('/').time.frame - 1) / op('/').time.rate
     b = mu.beat_at(t)
@@ -20,10 +22,13 @@ def onFrameStart(frame):
         for k in range(3):
             getattr(n, 'const%dvalue' % (6 + r * 3 + k)).val = float(ch[r + 1][k])
     bar = int(b // 4)
+    extra = X.status()
+    if (bar, extra) != _LAST.get('shown'):
+        _LAST['shown'] = (bar, extra)
+        name, _, sec = mu.chord_name(b)
+        W.op('status').par.text = 'bar %d / 40    %s    %s\n%s' % (bar + 1, sec, name, extra)
     if bar != _LAST.get('bar'):
         _LAST['bar'] = bar
-        name, _, sec = mu.chord_name(b)
-        W.op('status').par.text = 'bar %d / 40    %s    %s' % (bar + 1, sec, name)
         if W.par.Tour.eval() and bar % 8 == 0:               # a new look every 8 bars
             W.par.Look = LOOKS[(bar // 8) % len(LOOKS)]
     return

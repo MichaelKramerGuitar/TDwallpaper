@@ -71,7 +71,15 @@ if not hasattr(W.par, 'Look'):
     W.par.Tour = True
     W.par.Play = True
 
+if not hasattr(W.par, 'Export'):
+    pg = [p for p in W.customPages if p.name == 'Looks'][0]
+    pg.appendMenu('Preset', label='Load settings')
+    pg.appendPulse('Savesettings', label='Save these settings')
+    pg.appendPulse('Export', label='EXPORT  (mp4, 1080p)')
+    pg.appendPulse('Stopexport', label='Stop export')
+
 # ---- time and music
+synced(W, textDAT, 'export', 'modules/export.py', -800, 450)
 synced(W, textDAT, 'music', 'modules/music.py', -800, 300)
 now = ensure(W, constantCHOP, 'now', -600, 300)
 names = ['beat', 'seconds', 'guitar', 'cymbal', 'hit', 'low'] + ['%s%s' % (a, c) for a in ('root', 'ta', 'tb', 'tc') for c in 'rgb']
@@ -84,7 +92,7 @@ tick.par.framestart = True
 tick.par.active = True
 ctl = synced(W, parameterexecuteDAT, 'controls', 'modules/controls.py', -800, 0)
 ctl.par.op = W.path
-ctl.par.pars = 'Play Restart'
+ctl.par.pars = 'Play Restart Preset Savesettings Export Stopexport'
 ctl.par.valuechange = True
 ctl.par.onpulse = True
 kcb = synced(W, textDAT, 'keys_callbacks', 'modules/keys.py', -800, -150)
@@ -147,7 +155,7 @@ def feedback(name, target, first, x, y):
 
 
 mov = ensure(W, moviefileinTOP, 'footage', -400, 0)
-mov.par.file = 'private/pilot/clip12_hap.mov'
+mov.par.file = 'private/pilot/clip12_clean_hap.mov'
 mov.par.playmode = 'specify'
 mov.par.indexunit = 'frames'
 mov.par.index.expr = 'op("/").time.frame - 1'
@@ -180,6 +188,15 @@ shader('final', ['look_dusk', 'mix', 'mics', 'chords'], 1050, 80)
 out = ensure(W, nullTOP, 'out', 1250, 80)
 out.inputConnectors[0].connect(W.op('final'))
 
+movie = ensure(W, moviefileoutTOP, 'movie', 1450, 80)
+movie.inputConnectors[0].connect(out)
+movie.par.type = 'movie'
+movie.par.videocodec = 'mjpa'
+movie.par.qualityscale = 1
+movie.par.fps = FPS
+movie.par.record = False
+W.op('export').module.refresh_presets()
+
 # ---- the window: picture on the left, controls on the right
 UI = ensure(P, containerCOMP, 'window_panel', 250, 0)
 UI.par.w, UI.par.h = 1500, 860
@@ -190,7 +207,7 @@ pic.par.x, pic.par.y, pic.par.w, pic.par.h = 0, 0, 1080, 860
 pic.par.top = W.path + '/out'
 pic.par.topfill = 'best'
 pars = ensure(UI, parameterCOMP, 'controls', 0, -200)
-pars.par.x, pars.par.y, pars.par.w, pars.par.h = 1090, 560, 400, 290
+pars.par.x, pars.par.y, pars.par.w, pars.par.h = 1090, 500, 400, 350
 pars.par.op = W.path
 pars.par.builtin = False
 pars.par.custom = True
@@ -201,7 +218,7 @@ st.par.resolutionw, st.par.resolutionh = 400, 100
 st.par.fontsizex = 20
 st.par.bgalpha = 0
 info = ensure(UI, containerCOMP, 'where', 0, -400)
-info.par.x, info.par.y, info.par.w, info.par.h = 1090, 440, 400, 100
+info.par.x, info.par.y, info.par.w, info.par.h = 1090, 380, 400, 100
 info.par.top = W.path + '/status'
 win = ensure(P, windowCOMP, 'window', 450, 0)
 win.par.winop = UI.path
