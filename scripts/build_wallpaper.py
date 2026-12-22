@@ -1,0 +1,212 @@
+# Build (or rebuild) the Wallpaper pilot inside /project1.  Idempotent: safe to run again.
+#   exec(open(project.folder + '/scripts/build_wallpaper.py', encoding='utf-8').read(), globals())
+#
+# footage -> spread (blurred wide) -> frame -> expo (long exposure)
+#   -> look_dusk / look_ink / look_wash / look_echo / look_points -> pick_a, pick_b -> mix -> final -> out
+# music (textures) + tick (every frame) -> now (CHOP): the beat map decides where we are, never a fixed tempo.
+import importlib
+import os
+import sys
+
+P = op('/project1')
+F = project.folder
+LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points']
+FPS, FRAMES = 30, 2154
+
+
+def ensure(parent, optype, name, x=0, y=0):
+    o = parent.op(name) or parent.create(optype, name)
+    o.nodeX, o.nodeY = x, y
+    return o
+
+
+def synced(parent, optype, name, rel, x=0, y=0):
+    d = ensure(parent, optype, name, x, y)
+    d.par.file = rel
+    d.par.syncfile = True
+    d.par.loadonstart = True
+    d.text = open(os.path.join(F, rel), encoding='utf-8').read()
+    return d
+
+
+for n in ('look', 'book', 'harmony', 'chartlib', 'formclock'):          # our own modules: pick up edits
+    sys.modules.pop(n, None)
+
+project.cookRate = FPS
+T = op('/').time
+T.rate = FPS
+T.start, T.end, T.rangeStart, T.rangeEnd = 1, FRAMES, 1, FRAMES
+T.loop = True
+project.realTime = True
+
+W = ensure(P, baseCOMP, 'wallpaper', 0, 0)
+W.par.opshortcut = 'Wallpaper'
+if not hasattr(W.par, 'Look'):
+    pg = W.appendCustomPage('Looks')
+
+    def menu(name, label):
+        q = pg.appendMenu(name, label=label)[0]
+        q.menuNames = LOOKS
+        q.menuLabels = [x.capitalize() for x in LOOKS]
+
+    def num(name, label, default, lo=0., hi=1.):
+        q = pg.appendFloat(name, label=label)[0]
+        q.normMin, q.normMax, q.min, q.max, q.clampMin, q.clampMax = lo, hi, lo, hi, True, True
+        q.default = q.val = default
+
+    menu('Look', 'Look  (keys 1-5)')
+    menu('Blendto', 'Blend toward  (shift 1-5)')
+    num('Blend', 'Blend', 0.)
+    num('Affect', 'Affect', .6)
+    num('Edges', 'Edges', 1., 0., 1.5)
+    num('Calm', 'Calm centre', .46, .1, .9)
+    num('Reach', 'Bars ahead', 2.2, .5, 6.)
+    pg.appendToggle('Tour', label='Tour: new look every 8 bars  (T)')
+    q = pg.appendMenu('Format', label='Format')[0]
+    q.menuNames, q.menuLabels = ['tall', 'wide'], ['Vertical 9:16', 'Widescreen 16:9']
+    pg.appendToggle('Play', label='Play  (Space)')
+    pg.appendPulse('Restart', label='Back to bar 1')
+    num('Volume', 'Volume', .7)
+    W.par.Blendto = 'ink'
+    W.par.Tour = True
+    W.par.Play = True
+
+# ---- time and music
+synced(W, textDAT, 'music', 'modules/music.py', -800, 300)
+now = ensure(W, constantCHOP, 'now', -600, 300)
+names = ['beat', 'seconds', 'guitar', 'cymbal', 'hit', 'low'] + ['%s%s' % (a, c) for a in ('root', 'ta', 'tb', 'tc') for c in 'rgb']
+now.seq.const.numBlocks = len(names)
+for i, n in enumerate(names):
+    getattr(now.par, 'const%dname' % i).val = n
+st = ensure(W, textTOP, 'status', -600, 150)
+tick = synced(W, executeDAT, 'tick', 'modules/tick.py', -800, 150)
+tick.par.framestart = True
+tick.par.active = True
+ctl = synced(W, parameterexecuteDAT, 'controls', 'modules/controls.py', -800, 0)
+ctl.par.op = W.path
+ctl.par.pars = 'Play Restart'
+ctl.par.valuechange = True
+ctl.par.onpulse = True
+kcb = synced(W, textDAT, 'keys_callbacks', 'modules/keys.py', -800, -150)
+key = ensure(W, keyboardinDAT, 'keys', -600, -150)
+key.par.callbacks = kcb.name
+for n, w, h in (('chords', 640, 5), ('mics', 1280, 2)):
+    s = ensure(W, scriptTOP, n, -400, 300 if n == 'chords' else 150)
+    s.par.callbacks = 'music'
+    s.par.outputresolution = 'custom'
+    s.par.resolutionw, s.par.resolutionh = w, h
+    s.par.format = 'rgba32float'
+    s.cook(force=True)
+
+snd = ensure(W, audiofileinCHOP, 'sound', -800, -350)
+snd.par.file = 'private/pilot/chorus.wav'
+snd.par.playmode = 'locked'
+spk = ensure(W, audiodeviceoutCHOP, 'speakers', -600, -350)
+spk.inputConnectors[0].connect(snd)
+spk.par.volume.expr = 'op.Wallpaper.par.Volume'
+
+# ---- pictures
+SIZE = ("720 if op.Wallpaper.par.Format.eval() == 'tall' else 1280", "1280 if op.Wallpaper.par.Format.eval() == 'tall' else 720")
+common = open(F + '/modules/shaders/common.glsl', encoding='utf-8').read()
+
+
+def sized(o):
+    o.par.outputresolution = 'custom'
+    o.par.resolutionw.expr, o.par.resolutionh.expr = SIZE
+
+
+def shader(name, inputs, x, y, fmt='rgba8fixed'):
+    d = ensure(W, textDAT, name + '_pixel', x, y - 110)
+    d.text = common + '\n' + open(F + '/modules/shaders/%s.frag' % name, encoding='utf-8').read()
+    g = ensure(W, glslmultiTOP, name, x, y)
+    g.par.pixeldat = d.name
+    g.par.tops = ' '.join(inputs)
+    sized(g)
+    g.par.format = fmt
+    g.par.inputextenduv = 'mirror' if 'mirror' in g.par.inputextenduv.menuNames else g.par.inputextenduv.menuNames[0]
+    N = "op('now')['%s']"
+    U = "op.Wallpaper.par.%s"
+    wide = "(op.Wallpaper.par.Format.eval() == 'wide')"
+    vecs = [('uNow', [N % 'beat', N % 'seconds', N % 'hit', N % 'guitar']),
+            ('uSet', [U % 'Affect', U % 'Edges', "%s * (.65 if %s else 1)" % (U % 'Calm', wide), U % 'Reach']),
+            ('uVP', ['.5', '.34 if %s else .26' % wide, '1 if %s else 0' % wide, N % 'low'])]
+    vecs += [(u, [N % (t + c) for c in 'rgb'] + ['1']) for u, t in (('uRoot', 'root'), ('uTone1', 'ta'), ('uTone2', 'tb'), ('uTone3', 'tc'))]
+    g.seq.vec.numBlocks = len(vecs)
+    for i, (u, ex) in enumerate(vecs):
+        getattr(g.par, 'vec%dname' % i).val = u
+        for c, e in zip('xyzw', ex):
+            getattr(g.par, 'vec%dvalue%s' % (i, c)).expr = e
+    return g
+
+
+def feedback(name, target, first, x, y):
+    f = ensure(W, feedbackTOP, name, x, y)
+    f.inputConnectors[0].connect(W.op(first))
+    f.par.top = target
+    return f
+
+
+mov = ensure(W, moviefileinTOP, 'footage', -400, 0)
+mov.par.file = 'private/pilot/clip12_chorus.mov'
+mov.par.playmode = 'specify'
+mov.par.indexunit = 'frames'
+mov.par.index.expr = 'op("/").time.frame - 1'
+small = ensure(W, resolutionTOP, 'small', -200, -150)
+small.inputConnectors[0].connect(mov)
+small.par.outputresolution = 'custom'
+small.par.resolutionw, small.par.resolutionh = 100, 160
+spread = ensure(W, blurTOP, 'spread', 0, -150)
+spread.inputConnectors[0].connect(small)
+spread.par.size = 14
+shader('frame', ['footage', 'spread'], 0, 0)
+shader('expo', ['frame', 'expo_back'], 200, -150, 'rgba16float')
+feedback('expo_back', 'expo', 'frame', 200, -350)
+shader('look_dusk', ['frame', 'expo'], 450, 300)
+shader('look_ink', ['frame'], 450, 150)
+shader('look_wash', ['frame', 'expo'], 450, 0)
+shader('look_echo', ['frame', 'echo_back'], 450, -150, 'rgba16float')
+feedback('echo_back', 'look_echo', 'frame', 450, -350)
+shader('look_points', ['frame'], 450, -500)
+for n, par, y in (('pick_a', 'Look', 150), ('pick_b', 'Blendto', 0)):
+    s = ensure(W, switchTOP, n, 700, y)
+    for i, l in enumerate(LOOKS):
+        s.inputConnectors[i].connect(W.op('look_' + l))
+    s.par.index.expr = 'op.Wallpaper.par.%s.menuIndex' % par
+mix = ensure(W, crossTOP, 'mix', 850, 80)
+mix.inputConnectors[0].connect(W.op('pick_a'))
+mix.inputConnectors[1].connect(W.op('pick_b'))
+mix.par.cross.expr = 'op.Wallpaper.par.Blend'
+shader('final', ['look_dusk', 'mix', 'mics', 'chords'], 1050, 80)
+out = ensure(W, nullTOP, 'out', 1250, 80)
+out.inputConnectors[0].connect(W.op('final'))
+
+# ---- the window: picture on the left, controls on the right
+UI = ensure(P, containerCOMP, 'window_panel', 250, 0)
+UI.par.w, UI.par.h = 1500, 860
+UI.par.bgcolorr = UI.par.bgcolorg = UI.par.bgcolorb = .06
+UI.par.bgalpha = 1
+pic = ensure(UI, containerCOMP, 'picture', 0, 0)
+pic.par.x, pic.par.y, pic.par.w, pic.par.h = 0, 0, 1080, 860
+pic.par.top = '../../wallpaper/out'
+pic.par.topfill = 'fitbest' if 'fitbest' in pic.par.topfill.menuNames else pic.par.topfill.menuNames[-1]
+pars = ensure(UI, parameterCOMP, 'controls', 0, -200)
+pars.par.x, pars.par.y, pars.par.w, pars.par.h = 1090, 130, 400, 720
+pars.par.op = W.path
+pars.par.builtin = False
+pars.par.custom = True
+pars.par.header = False
+pars.par.pagenames = False
+st.par.outputresolution = 'custom'
+st.par.resolutionw, st.par.resolutionh = 400, 100
+st.par.fontsizex = 20
+st.par.bgalpha = 0
+info = ensure(UI, containerCOMP, 'where', 0, -400)
+info.par.x, info.par.y, info.par.w, info.par.h = 1090, 15, 400, 100
+info.par.top = '../../wallpaper/status'
+win = ensure(P, windowCOMP, 'window', 450, 0)
+win.par.winop = UI.path
+win.par.title = 'TDwallpaper'
+win.par.closeescape = False
+
+result = {'errors': {o.path: o.errors() for o in W.findChildren(depth=1) if o.errors()},
+          'warnings': {o.path: o.warnings() for o in W.findChildren(depth=1) if o.warnings()}}
