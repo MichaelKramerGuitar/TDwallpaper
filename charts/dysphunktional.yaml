@@ -9,7 +9,7 @@ default_key: F
 tempo: { bpm: 134 }        # as played 2026-12-18 (the leadsheet says 160)
 notes: >-
   Straight 8ths. Home is F minor, "the key that has the most gravity" (Michael, 2026-12-22): the form lands there.
-  Scales marked (sheet) are on the leadsheet, (Michael) from his description, (inferred) still to be confirmed.
+  Scales marked (sheet) are on the leadsheet; the others were confirmed by Michael on 2026-12-22.
 
 rhythm:
   meter: { beats: 4, unit: 4 }
@@ -32,16 +32,16 @@ changes:
     - [[II13sus4, 4]]                             # G13sus4
     - [[iii-11, 4]]                               # Am11
     - [['#IV7b9sus4', 4]]                         # B7b9sus4
-    - [['#IV7b9', 4, {scale: phrygian_dominant}]]  # B7b9 (inferred: V of E minor)
-    - [[vii-, 4, {scale: aeolian}]]               # Em (inferred: E minor as the arrival)
+    - [['#IV7b9', 4, {scale: phrygian_dominant}]]  # B7b9 (V of E minor)
+    - [[vii-, 4, {scale: aeolian}]]               # Em (E minor as the arrival)
     - [[ii-maj7/b3, 4]]                           # Gm(maj7)/Bb
     - [[V7#11, 4]]                                # C7#11
     - [[V7#11, 4]]
   B:
     - [[IIImaj7, 4]]                              # Amaj7, ionian (sheet)
     - [['#v-7', 4, {scale: phrygian}]]            # C#m7, phrygian (sheet)
-    - [[VImaj9, 4, {scale: lydian}]]              # Dmaj9 (inferred: inside A major)
-    - [[IImaj9, 4, {scale: lydian}]]              # Gmaj9 (inferred)
+    - [[VImaj9, 4, {scale: lydian}]]              # Dmaj9 (inside A major)
+    - [[IImaj9, 4, {scale: lydian}]]              # Gmaj9
     - [[iii-7, 4, {scale: phrygian}]]             # Am7, phrygian (sheet)
     - [[ii-7, 4]]                                 # Gm7, dorian (sheet)
     - [[iii-7, 4, {scale: phrygian}]]
@@ -56,9 +56,9 @@ changes:
     - [[V7alt, 4]]
   C:
     - &c1 [[i-b6, 4]]                             # Fm(b6), aeolian (sheet)
-    - &c2 [[bVImaj7, 4, {scale: lydian}]]         # Dbmaj7 (inferred: inside F aeolian)
+    - &c2 [[bVImaj7, 4, {scale: lydian}]]         # Dbmaj7 (inside F aeolian)
     - &c3 [[iv-7, 4]]                             # Bbm7
-    - &c4 [[bIImaj7, 4, {scale: lydian}]]         # Gbmaj7 (inferred)
+    - &c4 [[bIImaj7, 4, {scale: lydian}]]         # Gbmaj7
     - *c1
     - *c2
     - *c3
@@ -82,10 +82,10 @@ analysis:
   notes:
     - "Bars 1-5 cadence to E minor; bars 9-12 are A major; 13-16 an F major tonality (A phrygian, G dorian)."
     - "Bars 17-24 (Ebm7, C7alt) are really one sound: Db melodic minor = C altered. Then it lands in F minor."
-    - "Inferred, not from Michael: bars 6-8, Gm(maj7)/Bb and C7#11, are both G melodic minor."
+    - "Bars 6-8, Gm(maj7)/Bb and C7#11, are both G melodic minor."
   regions:         # [first bar, last bar, local home, whose hearing]
     - ["1", "5", E minor, Michael]
-    - ["6", "8", G melodic minor, inferred]
+    - ["6", "8", G melodic minor, Michael]
     - ["9", "12", A major, Michael]
     - ["13", "16", F major, Michael]
     - ["17", "24", Db melodic minor, Michael]

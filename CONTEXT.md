@@ -28,7 +28,7 @@ point. A chord first shows small down the road and reaches the edge of the frame
 
 ## Pilot: Dysphunktional, one chorus, 2:26.0-3:37.8 of the master
 - `charts/dysphunktional.yaml`: home F minor (Michael: "the key that has the most gravity"). His path: E minor, A major,
-  F major, Db melodic minor (= C altered), F minor. Items marked (inferred) need his OK.
+  F major, Db melodic minor (= C altered), F minor. All scales confirmed by Michael.
 - `beatmaps/dysphunktional.json`: 160 beats, mean 133.7 bpm. The chart's harmony matches the recording best at 2:26.0
   and again every 160 beats. The chorus wanders up to 0.23 s from a steady click, so use the map, not a tempo.
 - `tools/look.py`: look study (dusk / ink / wash). `tools/click_check.py`: click over the excerpt.
@@ -39,9 +39,12 @@ point. A chord first shows small down the road and reaches the edge of the frame
 copy here); `private/` is local only.
 
 ## Open
-- Michael: pick a look; check the click; OK the inferred scales; confirm the mics.
+- **Looks are switchable, not chosen yet:** a LOOK control in TouchDesigner (Dusk / Ink / Wash, plus a blend between
+  them) so Michael can sample them against the music. He may want a more "affected" look: leave room for more.
+- Michael to confirm which mics were Tr1 / Tr2.
 - Then: TouchDesigner build (TDwallpaper.toe): beat-map clock, footage player, edge shader (port of look.py), export.
 - TouchDesigner licence question to Derivative; Shorts over 1 min with a Content ID claim are blocked.
 
 ## Log
-- **2026-12-22 - session 1.** Repo, Dysphunktional chart, beat map, mic signals aligned, look study over clip 12.
+- **2026-12-22 - session 1.** Repo, Dysphunktional chart, beat map, mic signals aligned, look study over clip 12. Michael checked the
+  click ("right on") and confirmed the scales.
