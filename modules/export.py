@@ -84,6 +84,15 @@ def _live():
     op.Wallpaper.op('speakers').par.active = True
 
 
+def poll():
+    """While encoding the timeline is paused, so frame_start may not run: check on ffmpeg by the clock instead."""
+    if J['state'] == 'encode':
+        frame_start()
+    if J['state'] == 'encode':
+        op.Wallpaper.op('status').par.text = 'making the mp4 ...  %d s' % (time.time() - J['enc0'])
+        run("op.Wallpaper.op('export').module.poll()", delayMilliSeconds=1000, delayRef=op.TDResources)
+
+
 def frame_start():
     """Called at the start of every frame by tick."""
     s = J['state']
@@ -103,8 +112,13 @@ def frame_start():
             J['state'] = 'encode_next'
     elif s == 'encode_next':
         J['state'] = 'encode'
+        J['was_playing'] = op('/').time.play
+        op('/').time.play = False                                    # leave the processor to ffmpeg
         _encode()
+        J['enc0'] = time.time()
+        run("op.Wallpaper.op('export').module.poll()", delayMilliSeconds=1000, delayRef=op.TDResources)
     elif s == 'encode' and J['proc'].poll() is not None:
+        op('/').time.play = bool(op.Wallpaper.par.Play.eval())
         ok = J['proc'].returncode == 0
         J.update(state='idle', msg=('done: Exports/%s.mp4' % J['base']) if ok else 'encoding failed: ' + J['log'])
         if ok:
@@ -122,7 +136,7 @@ def _encode():
     cmd = [find_ffmpeg(), '-y', '-loglevel', 'error', '-i', e + '_raw.mov', '-i', os.path.join(F, 'private', 'pilot', 'chorus.wav'),
            '-map', '0:v', '-map', '1:a', '-vf',
            'scale=%d:%d:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p' % (w, h),
-           '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-maxrate', '30M', '-bufsize', '60M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
            '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', '71.796', e + '.mp4']
     with open(e + '.json', 'w', encoding='utf-8') as f:
         json.dump(J['set'], f, indent=1)
