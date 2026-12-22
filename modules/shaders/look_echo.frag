@@ -8,7 +8,7 @@ void main() {
     vec3 c = texture(sTD2DInputs[0], uv).rgb;
     float y = lum(c);
     p = mix(p, uRoot.rgb * lum(p) * 1.5, .035) * (.955 + .02 * g);
-    vec3 cur = pow(c, vec3(1.5)) * .75;
+    vec3 cur = pow(c, vec3(1.25)) * .95;
     float in_ = clamp(.10 + .75 * ss(y, .45, .85) + .35 * uNow.z, 0., 1.);
     fragColor = vec4(clamp(max(mix(p, cur, in_ * .35), cur * (.35 + .4 * in_)), 0., 1.), 1.);
 }
