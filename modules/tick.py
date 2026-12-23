@@ -17,10 +17,10 @@ def onFrameStart(frame):
     vals = [b, t] + [float(x) for x in mic]
     for i, v in enumerate(vals):
         getattr(n, 'const%dvalue' % i).val = v
-    ch = mu.music()['chords'][:, int(b * 4) % (mu.beats() * 4), :3]
+    ch = mu.music()['centre'][:, int(b * 4) % (mu.beats() * 4)]
     for r in range(4):                                       # root, then the three other tones
         for k in range(3):
-            getattr(n, 'const%dvalue' % (6 + r * 3 + k)).val = float(ch[r + 1][k])
+            getattr(n, 'const%dvalue' % (6 + r * 3 + k)).val = float(ch[r][k])
     bar = int(b // 4)
     extra = X.status()
     ev = mu.where(b)

@@ -39,7 +39,17 @@ def music():
         q = np.arange(n * 4) / 4.0
         rows = [m.colour(q, m.root, 2.5), m.colour(q, m.root, 1.0)] + [m.colour(q, m.tones[:, k], 1.0) for k in range(3)]
         rel = m.beats - m.beats[0]
-        _M[t] = dict(m=m, n=n, mics=mics, rel=rel, chords=np.dstack([np.stack(rows), np.ones((5, n * 4), np.float32)]).astype(np.float32))
+        # the calm centre: when chords fly by faster than 1.2 s it glides between their colours instead of flickering
+        spb = rel[-1] / n
+        centre = np.stack(rows[1:])
+        if np.median(m.durs) * spb < 1.2:
+            s = .45 / spb * 4                                                # sigma 0.45 s, in columns
+            k = np.exp(-.5 * (np.arange(-int(3 * s), int(3 * s) + 1) / s) ** 2)
+            k /= k.sum()
+            pad = len(k) // 2
+            wrap = np.concatenate([centre[:, -pad:], centre, centre[:, :pad]], 1)
+            centre = np.apply_along_axis(lambda v: np.convolve(v, k, 'valid'), 1, wrap)
+        _M[t] = dict(m=m, n=n, centre=centre, mics=mics, rel=rel, chords=np.dstack([np.stack(rows), np.ones((5, n * 4), np.float32)]).astype(np.float32))
     return _M[t]
 
 
