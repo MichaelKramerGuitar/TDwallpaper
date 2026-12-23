@@ -1,6 +1,6 @@
 """The tune as textures and numbers, for TouchDesigner (Script TOP callbacks + the clock).
 
-chords texture, 4 columns a beat x 5 rows: row 0 root (long melt), 1 root (short melt), 2-4 the other chord tones.
+chords texture, 1280 wide, 4 columns a beat, wrapped in blocks of 5 rows: row 0 root (long melt), 1 root (short melt), 2-4 the other chord tones.
 mics texture, 1280 wide, wrapped, 16 columns a beat: r = guitar/bass mic mids, g = drum mic highs, b = drum attacks, a = lows.
 """
 import json
@@ -77,7 +77,7 @@ def sample(table, beat, per):
 def where(beat):
     """(chord symbol, bar in the chorus, bars in a chorus, section)"""
     m = music()['m']
-    e = [e for e in m.events if e[0] <= beat + 1e-6][-1]
+    e = m.events[max(0, int(np.searchsorted(m.starts, beat + 1e-6, side='right')) - 1)]
     return e[2].symbol, e[6], m.song.chorus_bars, e[3]
 
 
@@ -85,7 +85,11 @@ def where(beat):
 def onCook(scriptOp):
     m = music()
     if scriptOp.name == 'chords':
-        a = m['chords']
+        blocks = int(np.ceil(m['chords'].shape[1] / 1280.0))
+        a = np.zeros((blocks * 5, 1280, 4), np.float32)
+        for k in range(blocks):
+            part = m['chords'][:, k * 1280:(k + 1) * 1280]
+            a[k * 5:k * 5 + 5, :part.shape[1]] = part
     else:
         rows = int(np.ceil(len(m['mics']) / 1280.0))
         a = np.zeros((rows * 1280, 4), np.float32)

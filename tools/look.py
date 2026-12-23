@@ -31,14 +31,33 @@ def smooth(x, a, b):
     return t * t * (3 - 2 * t)
 
 
+def walk(events, segments):
+    """The chord events of a walk through the form. A segment is [first beat in the form, beats], or
+    {'hold': bar, 'beats': n} (that bar's first chord, held)."""
+    out, t = [], 0.0
+    for s in segments:
+        if isinstance(s, dict):
+            e = [e for e in events if e[6] == s['hold']][0]
+            out.append((t, float(s['beats'])) + tuple(e[2:]))
+            t += s['beats']
+            continue
+        a, n = s
+        for e in events:
+            st, en = max(e[0], a), min(e[0] + e[1], a + n)
+            if en - st > 1e-3:
+                out.append((t + st - a, en - st) + tuple(e[2:]))
+        t += n
+    return out
+
+
 class Music:
     def __init__(self, tune, mics):
-        self.song = book.fc.Song(book.load(tune))
-        self.beats = np.array(json.load(open(os.path.join(book.ROOT, 'beatmaps', tune + '.json')))['beats'])
+        bm = json.load(open(os.path.join(book.ROOT, 'beatmaps', tune + '.json')))
+        self.song = book.fc.Song(book.load(bm.get('chart', tune)))
+        self.beats = np.array(bm['beats'])
         self.m = json.load(open(mics))
         ev = self.song.events
-        reps = int(round((len(self.beats) - 1) / self.song.chorus_beats))          # an excerpt can hold several choruses
-        ev = [(e[0] + r * self.song.chorus_beats,) + tuple(e[1:]) for r in range(reps) for e in ev]
+        ev = walk(ev, bm['segments'])
         self.events, self.total = ev, len(self.beats) - 1
         self.starts = np.array([e[0] for e in ev])
         self.durs = np.array([e[1] for e in ev])

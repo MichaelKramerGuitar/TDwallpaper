@@ -81,9 +81,13 @@ if not hasattr(W.par, 'Export'):
 if not hasattr(W.par, 'Tune'):
     pg = W.appendCustomPage('Tune')
     q = pg.appendMenu('Tune', label='Tune')[0]
-    for n in ('Footaspect', 'Footx', 'Vpy', 'Vpywide', 'Beats'):       # set by modules/tunes.py from tunes.json
-        pg.appendFloat(n, label=n)
     W.sortCustomPages('Tune', 'Looks')
+for n in ('Footaspect', 'Footx', 'Vpy', 'Vpywide', 'Beats'):           # older builds kept these as settings
+    if hasattr(W.par, n):
+        getattr(W.par, n).destroy()
+if not hasattr(W.par, 'Arc'):
+    q = [p for p in W.customPages if p.name == 'Looks'][0].appendToggle('Arc', label='Arc: follow the tune (full tunes)')[0]
+    q.default = q.val = True
 import json
 TUNES = json.load(open(F + '/tunes.json', encoding='utf-8'))
 was = W.par.Tune.eval()
@@ -92,10 +96,13 @@ W.par.Tune = was if was in TUNES else 'dysphunktional'
 
 # ---- time and music
 synced(W, textDAT, 'tunes', 'modules/tunes.py', -600, 450)
+synced(W, textDAT, 'drive', 'modules/drive.py', -400, 450)
+synced(W, textDAT, 'arc', 'modules/arc.py', -200, 450)
 synced(W, textDAT, 'export', 'modules/export.py', -800, 450)
 synced(W, textDAT, 'music', 'modules/music.py', -800, 300)
 now = ensure(W, constantCHOP, 'now', -600, 300)
-names = ['beat', 'seconds', 'guitar', 'cymbal', 'hit', 'low'] + ['%s%s' % (a, c) for a in ('root', 'ta', 'tb', 'tc') for c in 'rgb']
+names = ['beat', 'seconds', 'guitar', 'cymbal', 'hit', 'low'] + ['%s%s' % (a, c) for a in ('root', 'ta', 'tb', 'tc') for c in 'rgb'] \
+    + ['fa', 'fb', 'xmix', 'aa', 'ca', 'ab', 'cb', 'vpy', 'vpyw', 'vpxw', 'dim', 'beats', 'blend', 'affect', 'edges', 'calm', 'reach', 'blendto']
 now.seq.const.numBlocks = len(names)
 for i, n in enumerate(names):
     getattr(now.par, 'const%dname' % i).val = n
@@ -111,7 +118,7 @@ ctl.par.onpulse = True
 kcb = synced(W, textDAT, 'keys_callbacks', 'modules/keys.py', -800, -150)
 key = ensure(W, keyboardinDAT, 'keys', -600, -150)
 key.par.callbacks = kcb.name
-for n, w, h in (('chords', 640, 5), ('mics', 1280, 2)):
+for n, w, h in (('chords', 1280, 5), ('mics', 1280, 2)):
     s = ensure(W, scriptTOP, n, -400, 300 if n == 'chords' else 150)
     s.par.callbacks = 'music'
     s.par.outputresolution = 'custom'
@@ -147,9 +154,10 @@ def shader(name, inputs, x, y, fmt='rgba8fixed'):
     U = "op.Wallpaper.par.%s"
     wide = "(op.Wallpaper.par.Format.eval() == 'wide')"
     vecs = [('uNow', [N % 'beat', N % 'seconds', N % 'hit', N % 'guitar']),
-            ('uSet', [U % 'Affect', U % 'Edges', "%s * (.65 if %s else 1)" % (U % 'Calm', wide), U % 'Reach']),
-            ('uFoot', [U % 'Footaspect', U % 'Footx', U % 'Beats', '0']),
-            ('uVP', ['.5', '%s if %s else %s' % (U % 'Vpywide', wide, U % 'Vpy'), '1 if %s else 0' % wide, N % 'low'])]
+            ('uSet', [N % 'affect', N % 'edges', "%s * (.65 if %s else 1)" % (N % 'calm', wide), N % 'reach']),
+            ('uFoot', [N % 'xmix', '0', N % 'beats', N % 'dim']),
+            ('uClips', [N % 'aa', N % 'ca', N % 'ab', N % 'cb']),
+            ('uVP', ['%s if %s else .5' % (N % 'vpxw', wide), '%s if %s else %s' % (N % 'vpyw', wide, N % 'vpy'), '1 if %s else 0' % wide, N % 'low'])]
     vecs += [(u, [N % (t + c) for c in 'rgb'] + ['1']) for u, t in (('uRoot', 'root'), ('uTone1', 'ta'), ('uTone2', 'tb'), ('uTone3', 'tc'))]
     g.seq.vec.numBlocks = len(vecs)
     for i, (u, ex) in enumerate(vecs):
@@ -166,19 +174,21 @@ def feedback(name, target, first, x, y):
     return f
 
 
-mov = ensure(W, moviefileinTOP, 'footage', -400, 0)
-mov.par.playmode = 'specify'
-mov.par.indexunit = 'fraction'
-mov.par.interp = True                          # in-between frames, so any clip can stretch to any tune
-mov.par.index.expr = '(op("/").time.frame - 1) / op("/").time.rangeEnd'
-small = ensure(W, resolutionTOP, 'small', -200, -150)
-small.inputConnectors[0].connect(mov)
-small.par.outputresolution = 'custom'
-small.par.resolutionw, small.par.resolutionh = 100, 160
-spread = ensure(W, blurTOP, 'spread', 0, -150)
-spread.inputConnectors[0].connect(small)
-spread.par.size = 14
-shader('frame', ['footage', 'spread'], 0, 0)
+for k, y in (('a', 0), ('b', -300)):
+    mov = ensure(W, moviefileinTOP, 'footage' if k == 'a' else 'footage_b', -400, y)
+    mov.par.file = 'private/clips/reel.mp4'
+    mov.par.playmode = 'specify'
+    mov.par.indexunit = 'frames'
+    mov.par.interp = True                          # in-between frames, so the drive can take any speed
+    mov.par.index.expr = "op('now')['f%s']" % k
+    small = ensure(W, resolutionTOP, 'small' if k == 'a' else 'small_b', -200, y - 150)
+    small.inputConnectors[0].connect(mov)
+    small.par.outputresolution = 'custom'
+    small.par.resolutionw, small.par.resolutionh = 100, 160
+    spread = ensure(W, blurTOP, 'spread' if k == 'a' else 'spread_b', 0, y - 150)
+    spread.inputConnectors[0].connect(small)
+    spread.par.size = 14
+shader('frame', ['footage', 'footage_b', 'spread', 'spread_b'], 0, 0)
 shader('expo', ['frame', 'expo_back'], 200, -150, 'rgba16float')
 feedback('expo_back', 'expo', 'frame', 200, -350)
 shader('look_dusk', ['frame', 'expo'], 450, 300)
@@ -191,11 +201,11 @@ for n, par, y in (('pick_a', 'Look', 150), ('pick_b', 'Blendto', 0)):
     s = ensure(W, switchTOP, n, 700, y)
     for i, l in enumerate(LOOKS):
         s.inputConnectors[i].connect(W.op('look_' + l))
-    s.par.index.expr = 'op.Wallpaper.par.%s.menuIndex' % par
+    s.par.index.expr = 'op.Wallpaper.par.Look.menuIndex' if n == 'pick_a' else "op('now')['blendto']"
 mix = ensure(W, crossTOP, 'mix', 850, 80)
 mix.inputConnectors[0].connect(W.op('pick_a'))
 mix.inputConnectors[1].connect(W.op('pick_b'))
-mix.par.cross.expr = 'op.Wallpaper.par.Blend'
+mix.par.cross.expr = "op('now')['blend']"
 shader('final', ['look_dusk', 'mix', 'mics', 'chords'], 1050, 80)
 out = ensure(W, nullTOP, 'out', 1250, 80)
 out.inputConnectors[0].connect(W.op('final'))

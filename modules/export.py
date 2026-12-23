@@ -9,7 +9,7 @@ import subprocess
 import time
 
 WARM = 30
-SETTINGS = ['Look', 'Blendto', 'Blend', 'Affect', 'Edges', 'Calm', 'Reach', 'Format']
+SETTINGS = ['Look', 'Blendto', 'Blend', 'Affect', 'Edges', 'Calm', 'Reach', 'Format', 'Arc']
 J = {'state': 'idle', 'proc': None, 'msg': '', 'n': 0}
 
 
@@ -65,7 +65,7 @@ def start():
     J['frames'] = W.op('tunes').module.frames()
     J['sec'] = min(mu.seconds(), mu.info().get('max_seconds', 1e9))
     J['wav'] = os.path.join(project.folder, 'private', 'tunes', mu.tune() + '.wav')
-    title = mu.info()['title'].replace(' ', '').replace("'", '')
+    title = mu.info()['title'].replace(' ', '').replace("'", '').replace('(', '_').replace(')', '')
     base = '%s_%s_%s_%s' % (title, tag, W.par.Format.eval(), time.strftime('%Y%m%d_%H%M%S'))
     J.update(state='warm', base=base, n=0, msg='', wide=W.par.Format.eval() == 'wide', t0=time.time(), set=settings())
     m = W.op('movie')
@@ -143,7 +143,7 @@ def _encode():
     e = os.path.join(F, 'Exports', J['base'])
     w, h = (1920, 1080) if J['wide'] else (1080, 1920)
     J['log'] = e + '_log.txt'
-    J['fade'] = .35 if op.Wallpaper.op('music').module.info().get('max_seconds') else .006
+    J['fade'] = op.Wallpaper.op('music').module.info().get('fade_out', .006)
     cmd = [find_ffmpeg(), '-y', '-loglevel', 'error', '-i', e + '_raw.mov', '-i', J['wav'],
            '-map', '0:v', '-map', '1:a', '-vf',
            'scale=%d:%d:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p' % (w, h),

@@ -8,7 +8,7 @@ changes_notation: roman
 default_key: E
 tempo: { bpm: 100 }
 notes: >-
-  Home written as E for now (F#7 B7 E): Michael to say what he hears. maj7(b5) is written maj7#11.
+  Home E (Michael, 2026-12-23), though he thinks of it in colour, melody, phrases and textures rather than function. The hits: 1 and the and of 2. maj7(b5) is written maj7#11.
 
 rhythm:
   meter: { beats: 4, unit: 4 }
@@ -46,5 +46,5 @@ changes:
   D:
     - [['II7add4', 4]]                                    # F#7add4
     - [['V7b9', 4]]                                       # B7b9
-    - [['i-11', 2], ['iv-11/2', 2]]                       # E-11 A-11/B
+    - [['i-11', 1.5], ['iv-11/2', 2.5]]                   # E-11 A-11/B
     - [['iv-11/2', 4]]                                    # A-11/B

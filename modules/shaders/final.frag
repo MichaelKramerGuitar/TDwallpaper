@@ -5,10 +5,10 @@ vec4 mics(float b) {
     return mix(texelFetch(sTD2DInputs[2], ivec2(int(mod(i, 1280.)), int(i / 1280.)), 0),
                texelFetch(sTD2DInputs[2], ivec2(int(mod(j, 1280.)), int(j / 1280.)), 0), x - i);
 }
+vec3 ctex(float i, int row) { return texelFetch(sTD2DInputs[3], ivec2(int(mod(i, 1280.)), int(i / 1280.) * 5 + row), 0).rgb; }
 vec3 chord(float b, int row) {
     float n = uFoot.z * 4., x = mod(b, uFoot.z) * 4., i = floor(x);
-    return mix(texelFetch(sTD2DInputs[3], ivec2(int(i), row), 0).rgb,
-               texelFetch(sTD2DInputs[3], ivec2(int(mod(i + 1., n)), row), 0).rgb, x - i);
+    return mix(ctex(i, row), ctex(mod(i + 1., n), row), x - i);
 }
 void main() {
     vec2 uv = vUV.st, d = uv - uVP.xy;
@@ -47,5 +47,5 @@ void main() {
     img = mix(img, root, am);
     img = 1. - (1. - clamp(img, 0., 1.)) * (1. - clamp(line * al * 1.15, 0., 1.));
     img += (hash2(gl_FragCoord.xy + fract(uNow.y) * 97.).x - .5) * .028;
-    fragColor = TDOutputSwizzle(vec4(clamp(img, 0., 1.), 1.));
+    fragColor = TDOutputSwizzle(vec4(clamp(img, 0., 1.) * uFoot.w, 1.));
 }

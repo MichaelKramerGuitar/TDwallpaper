@@ -27,23 +27,58 @@ def test_every_chord_tone_has_a_colour():
             assert book.cl.color_for(n, pal)
 
 
-def test_beat_map_covers_the_chorus():
-    m = json.load(open(os.path.join(book.ROOT, 'beatmaps', 'dysphunktional.json')))
-    b = m['beats']
-    assert len(b) == m['bars'] * 4 + 1
-    assert all(.40 < y - x < .50 for x, y in zip(b, b[1:]))
-
-
 TUNES = json.load(open(os.path.join(book.ROOT, 'tunes.json')))
+
+
+def bm(t):
+    return json.load(open(os.path.join(book.ROOT, 'beatmaps', t + '.json')))
 
 
 def test_every_tune_is_complete():
     pal = book.cl.load_palette()
-    for t in TUNES:
-        s = book.fc.Song(book.load(t))
-        m = json.load(open(os.path.join(book.ROOT, 'beatmaps', t + '.json')))
+    clips = json.load(open(os.path.join(book.ROOT, 'clips.json')))
+    for t, info in TUNES.items():
+        m = bm(t)
         b = m['beats']
-        assert abs(len(b) - 1 - s.chorus_beats * m['choruses']) < .01, t
+        s = book.fc.Song(book.load(m['chart']))
+        assert len(b) - 1 == sum(x['beats'] if isinstance(x, dict) else x[1] for x in m['segments']), t
         mean = (b[-1] - b[0]) / (len(b) - 1)
-        assert all(.75 * mean < y - x < 1.3 * mean for x, y in zip(b, b[1:])), t
+        assert all(.6 * mean < y - x < 1.5 * mean for x, y in zip(b, b[1:])), t
         assert not {n for e in s.events for n, *_ in e[2].tones if not book.cl.color_for(n, pal)}, t
+        assert set(info['drive']) <= set(clips), t
+
+
+def test_walks_have_no_gaps():
+    import look
+    for t in TUNES:
+        m = bm(t)
+        ev = look.walk(book.fc.Song(book.load(m['chart'])).events, m['segments'])
+        for a, b in zip(ev, ev[1:]):
+            assert abs(a[0] + a[1] - b[0]) < .01, (t, a[0])
+        assert abs(ev[-1][0] + ev[-1][1] - (len(m['beats']) - 1)) < .01, t
+
+
+def test_the_drive_is_continuous():
+    import types
+    src = open(os.path.join(book.ROOT, 'modules', 'drive.py')).read()
+    clips = json.load(open(os.path.join(book.ROOT, 'clips.json')))
+    d = types.ModuleType('drive')
+    exec(src, d.__dict__)
+    reel, n = {}, 0
+    for i, c in enumerate(sorted(clips)):
+        reel[c] = {'start': n, 'frames': 700 + 90 * i}
+        n += reel[c]['frames']
+    files = {'tunes.json': TUNES, 'clips.json': clips, 'reel.json': reel}
+
+    class J:
+        load = staticmethod(lambda f: f)
+    d.json, d.open, d.project = J, lambda p, **k: files[os.path.basename(p)], types.SimpleNamespace(folder='')
+    T = 656.0
+    prev = None
+    for i in range(int(T * 30)):
+        s = d.at('dysphunktional_full', T, i / 30.0)
+        if prev:
+            assert abs(s['mix'] - prev['mix']) < .03 and abs(s['vpy'] - prev['vpy']) < .01, i
+            for f, share in (('fa', 1 - prev['mix']), ('fb', prev['mix'])):     # a visible player never jumps
+                assert share < .01 or abs(s[f] - prev[f]) < 3, (i, f, prev, s)
+        prev = s

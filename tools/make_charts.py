@@ -77,8 +77,8 @@ write('strollin', "Strollin'", 'Horace Silver', 'Db', 130, 'swing',
       ['A1', 'A2'], 'Home Db major. Bars 15-16: the top changes (Michael). Eb7(b5) is written Eb7#11: the melody note is A natural.')
 A = 'F#7add4 | B7b9 | E9sus4 | Ebmaj7#11 | '
 write('fall', 'Fall', 'Wayne Shorter', 'E', 100, 'straight',
-      [('A', A), ('B', A), ('C', 'Dmaj7 | D7b9 | G-11 | B-9 Abmaj7#11'), ('D', 'F#7add4 | B7b9 | E-11 A-11/B | A-11/B')],
-      ['A', 'B', 'C', 'D'], 'Home written as E for now (F#7 B7 E): Michael to say what he hears. maj7(b5) is written maj7#11.')
+      [('A', A), ('B', A), ('C', 'Dmaj7 | D7b9 | G-11 | B-9 Abmaj7#11'), ('D', 'F#7add4 | B7b9 | E-11:1.5 A-11/B:2.5 | A-11/B')],
+      ['A', 'B', 'C', 'D'], 'Home E (Michael, 2026-12-23), though he thinks of it in colour, melody, phrases and textures rather than function. The hits: 1 and the and of 2. maj7(b5) is written maj7#11.')
 h2 = '4/3'
 D = ('Ab:%s Ab/C:%s Db:%s | E:%s B/D#:%s C/E:%s | Ab/Eb:%s Db:%s C:%s | G/B:%s Db/Ab:%s Ab:%s' % ((h2,) * 12))
 AA = ' | F-7 Eb/G | Db/Ab:1.5 C/A:1.5 C/Bb:1 | C/Bb:.5 C/B:1 C7b9:2.5 | '
