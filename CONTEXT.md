@@ -52,6 +52,27 @@ everything in `/project1/wallpaper` (op.Wallpaper) and the window. Shaders: `mod
 - **Media** in `private/pilot/`: chorus.wav (2:26.0-3:37.8), clip12_clean_hap.mov (clip 12 without the dashboard, stretched to the
   chorus; Hap because MJPEG took ~39 ms a frame to decode), mics.json.
 
+## The Shorts
+| Tune | Excerpt (master time) | bpm | Footage | Status |
+|---|---|---|---|---|
+| Dysphunktional | 2:26.0, one chorus, 72 s | 134 | 12, Brooklyn Bridge, blue hour | posted to YouTube and Instagram, 2026-12-23 |
+| Lazy Bird | 0:00.8, melody + first solo chorus, 54 s | 286 | 13, Brooklyn Bridge, night | exported, for Michael to review |
+| Strollin' | 8:45.0, closing melody, 59.4 s | 128 | 5, GW Bridge, day | exported, for review |
+| Fall | 1:08.1, one chorus, 39 s | 97 | 3, bare trees on the Palisades | exported, for review |
+| Down | 2:06.2, one chorus, 90 s | 107 | 11, Brooklyn Bridge, first blue-hour approach | exported, for review |
+
+Standards stay under 60 s (Content ID rule above). Strollin' is 60.0 s long, so the export fades out at 59.4 (`max_seconds`).
+Excerpts were picked by Claude from how well the chart fits the recording, not by ear: Michael may swap them.
+
+**Adding a tune:** letter changes in `tools/make_charts.py` -> `tools/beatmap.py` (finds the choruses) -> `tools/slips.py`
+(checks the grid 4 bars at a time) -> `beatmaps/<id>.json` -> `tunes.json` (clip, crop centre, vanishing point) ->
+`private/tunes/<id>.wav` + `<id>_mics.json`. The Tune menu switches everything.
+**Clips** in `private/clips/`: dashboard cropped, a 17 px median over the road area (plates), 1088x1280 H.264, ~1 ms to decode.
+Any clip stretches to any excerpt (Movie File In interpolates). When chords pass faster than 1.2 s the centre glides
+between colours; the edges keep every chord.
+**Raw = master + offset (s):** Lazy Bird 1448.99, Fall 1915.59 (recording 261218_182002); Dysphunktional 56.10,
+Strollin' 1251.80, Down 2866.29 (261218_194255). The offsets hold through each tune, so they serve the full videos too.
+
 ## Layout
 `charts/`, `beatmaps/`, `tools/`, `tests/`; `tdlive/` is a snapshot of td-live's harmony code and palette (edit there,
 copy here); `private/` is local only.
@@ -60,8 +81,9 @@ copy here); `private/` is local only.
 - **Looks are switchable, not chosen yet:** a LOOK control in TouchDesigner (Dusk / Ink / Wash, plus a blend between
   them) so Michael can sample them against the music. He may want a more "affected" look: leave room for more.
 - Michael to confirm which mics were Tr1 / Tr2.
-- Next: join the bridge clips into one long drive (Michael's idea: a video loop of all the crossings), then Fall. More looks: fluid (from td-live's Harmony Galaxy).
-- TouchDesigner licence question to Derivative; Shorts over 1 min with a Content ID claim are blocked.
+- Michael to review the four Shorts and their clicks, and to say what he hears as home in Fall (written as E for now).
+- Next, full tunes: all 14 clips slowed as in the pilot make about 18 min; or join the bridge clips into one long drive (Michael's idea: a video loop of all the crossings), then Fall. More looks: fluid (from td-live's Harmony Galaxy).
+- Shorts over 1 min with a Content ID claim are blocked.
 
 ## Log
 - **2026-12-22 - session 1.** Repo, Dysphunktional chart, beat map, mic signals aligned, look study over clip 12. Michael checked the
@@ -69,3 +91,6 @@ copy here); `private/` is local only.
 - **2026-12-22 - session 1b.** First TouchDesigner build: five looks, edges from the real mics, control window.
 - **2026-12-22 - session 1c.** Michael found Ink with 3-5 bars ahead: "the music washing over me as I'm driving". Export and
   saved settings; first export of the pilot chorus.
+- **2026-12-23 - session 2.** Dysphunktional posted. Michael: personal, unpaid posts, so the Non-Commercial licence stays.
+  Four more Shorts (Lazy Bird, Strollin', Fall, Down): charts, beat maps, clips, Tune menu, exports.
+  Next: the full-length videos.
