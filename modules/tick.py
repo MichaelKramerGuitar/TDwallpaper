@@ -22,7 +22,7 @@ def onFrameStart(frame):
     dim = min(max(left / info['fade_out'], 0), 1) if info.get('fade_out') else 1.0
     vals = [b, t, float(mic[0]), float(mic[1]), vals_hit, float(mic[3])]
     for i, v in enumerate([dr['fa'], dr['fb'], dr['mix'], dr['aa'], dr['ca'], dr['ab'], dr['cb'], dr['vpy'], dr['vpyw'], dr['vpxw'],
-                           dim, mu.beats(), st['Blend'], st['Affect'], st['Edges'], st['Calm'], st['Reach'], st['Blendto']]):
+                           dim, mu.beats(), st['Blend'], st['Affect'], st['Edges'], st['Calm'], st['Reach'], st['Blendto'], float(bool(info.get('ends')))]):
         getattr(n, 'const%dvalue' % (18 + i)).val = v
     for i, v in enumerate(vals):
         getattr(n, 'const%dvalue' % i).val = v

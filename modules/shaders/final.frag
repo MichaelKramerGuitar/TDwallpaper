@@ -1,13 +1,15 @@
 // The mix of looks + the music at the edges. 0 = near-real footage (dusk), 1 = mixed looks, 2 = mics, 3 = chords
 // The road ahead is the form ahead: a chord starts small down the road and reaches the edge as it sounds.
+// loops wrap round to the first chord; a tune that ends holds its last one
+float turn(float b) { return uFoot.y > .5 ? clamp(b, 0., uFoot.z - .3) : mod(b, uFoot.z); }
 vec4 mics(float b) {
-    float n = uFoot.z * 16., x = mod(b, uFoot.z) * 16., i = floor(x), j = mod(i + 1., n);
+    float n = uFoot.z * 16., x = turn(b) * 16., i = floor(x), j = mod(i + 1., n);
     return mix(texelFetch(sTD2DInputs[2], ivec2(int(mod(i, 1280.)), int(i / 1280.)), 0),
                texelFetch(sTD2DInputs[2], ivec2(int(mod(j, 1280.)), int(j / 1280.)), 0), x - i);
 }
 vec3 ctex(float i, int row) { return texelFetch(sTD2DInputs[3], ivec2(int(mod(i, 1280.)), int(i / 1280.) * 5 + row), 0).rgb; }
 vec3 chord(float b, int row) {
-    float n = uFoot.z * 4., x = mod(b, uFoot.z) * 4., i = floor(x);
+    float n = uFoot.z * 4., x = turn(b) * 4., i = floor(x);
     return mix(ctex(i, row), ctex(mod(i + 1., n), row), x - i);
 }
 void main() {

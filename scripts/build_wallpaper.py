@@ -104,7 +104,7 @@ synced(W, textDAT, 'export', 'modules/export.py', -800, 450)
 synced(W, textDAT, 'music', 'modules/music.py', -800, 300)
 now = ensure(W, constantCHOP, 'now', -600, 300)
 names = ['beat', 'seconds', 'guitar', 'cymbal', 'hit', 'low'] + ['%s%s' % (a, c) for a in ('root', 'ta', 'tb', 'tc') for c in 'rgb'] \
-    + ['fa', 'fb', 'xmix', 'aa', 'ca', 'ab', 'cb', 'vpy', 'vpyw', 'vpxw', 'dim', 'beats', 'blend', 'affect', 'edges', 'calm', 'reach', 'blendto']
+    + ['fa', 'fb', 'xmix', 'aa', 'ca', 'ab', 'cb', 'vpy', 'vpyw', 'vpxw', 'dim', 'beats', 'blend', 'affect', 'edges', 'calm', 'reach', 'blendto', 'ends']
 now.seq.const.numBlocks = len(names)
 for i, n in enumerate(names):
     getattr(now.par, 'const%dname' % i).val = n
@@ -158,7 +158,7 @@ def shader(name, inputs, x, y, fmt='rgba8fixed'):
     wide = "(op.Wallpaper.par.Format.eval() == 'wide')"
     vecs = [('uNow', [N % 'beat', N % 'seconds', N % 'hit', N % 'guitar']),
             ('uSet', [N % 'affect', N % 'edges', "%s * (.65 if %s else 1)" % (N % 'calm', wide), N % 'reach']),
-            ('uFoot', [N % 'xmix', '0', N % 'beats', N % 'dim']),
+            ('uFoot', [N % 'xmix', N % 'ends', N % 'beats', N % 'dim']),
             ('uClips', [N % 'aa', N % 'ca', N % 'ab', N % 'cb']),
             ('uVP', ['%s if %s else .5' % (N % 'vpxw', wide), '%s if %s else %s' % (N % 'vpyw', wide, N % 'vpy'), '1 if %s else 0' % wide, N % 'low'])]
     vecs += [(u, [N % (t + c) for c in 'rgb'] + ['1']) for u, t in (('uRoot', 'root'), ('uTone1', 'ta'), ('uTone2', 'tb'), ('uTone3', 'tc'))]
