@@ -71,9 +71,9 @@ def start():
     m = W.op('movie')
     m.par.record = False
     m.par.file = 'Exports/%s_raw.mov' % base
-    W.op('speakers').par.active = False
     project.realTime = False
     op('/').time.play = True
+    speakers()
     op('/').time.frame = J['frames'] - WARM
 
 
@@ -82,11 +82,16 @@ def cancel():
         op.Wallpaper.op('movie').par.record = False
         _live()
         J.update(state='idle', msg='export stopped')
+        speakers()
+
+
+def speakers():
+    """Sound comes out only while the tune plays in real time: never paused, never during an export."""
+    op.Wallpaper.op('speakers').par.active = bool(op('/').time.play and project.realTime and J['state'] == 'idle')
 
 
 def _live():
     project.realTime = True
-    op.Wallpaper.op('speakers').par.active = True
 
 
 def poll():
@@ -135,6 +140,7 @@ def frame_start():
                 os.remove(os.path.join(project.folder, 'Exports', J['base'] + '_raw.mov'))       # our own temporary file
             except OSError:
                 pass
+        speakers()
         op.Wallpaper.op('status').par.text = J['msg']
 
 

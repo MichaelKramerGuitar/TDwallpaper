@@ -106,3 +106,7 @@ copy here); `private/` is local only.
 - **2026-12-23 - session 2b.** Michael chose the excerpts for the four Shorts (his times matched the beat maps within half a
   second) and Harlem River Parkway for Down. Fall: home E, but he thinks of it in colour, melody, phrases and textures. All drive
   footage prepared as one reel; first full film (Dysphunktional, widescreen) with crossfades and an arc.
+- **2026-12-23 - session 2c.** Michael heard radio-like static under every export. The exports were clean (sample-aligned with the
+  masters, difference -56 to -62 dB: AAC only). Cause found: TouchDesigner paused with Audio Device Out still active, holding the last
+  1/30 s of sound. The speakers are now on only while the tune plays live (`export.speakers()`). `python` check: compare an export
+  with its master before blaming a render.

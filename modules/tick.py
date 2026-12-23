@@ -60,6 +60,8 @@ def onFrameEnd(frame):
 
 
 def onPlayStateChange(state):
+    # Paused, the sound output would keep repeating the last 1/30 s: static under everything else on the computer.
+    op.Wallpaper.op('export').module.speakers()
     return
 
 

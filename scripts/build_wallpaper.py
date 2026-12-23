@@ -109,6 +109,7 @@ for i, n in enumerate(names):
 st = ensure(W, textTOP, 'status', -600, 150)
 tick = synced(W, executeDAT, 'tick', 'modules/tick.py', -800, 150)
 tick.par.framestart = True
+tick.par.playstatechange = True
 tick.par.active = True
 ctl = synced(W, parameterexecuteDAT, 'controls', 'modules/controls.py', -800, 0)
 ctl.par.op = W.path
@@ -219,6 +220,7 @@ movie.par.fps = FPS
 movie.par.record = False
 W.op('export').module.refresh_presets()
 W.op('tunes').module.load()
+W.op('export').module.speakers()
 
 # ---- the window: picture on the left, controls on the right
 UI = ensure(P, containerCOMP, 'window_panel', 250, 0)
