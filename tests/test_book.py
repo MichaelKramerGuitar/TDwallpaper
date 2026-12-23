@@ -43,7 +43,8 @@ def test_every_tune_is_complete():
         s = book.fc.Song(book.load(m['chart']))
         assert len(b) - 1 == sum(x['beats'] if isinstance(x, dict) else x[1] for x in m['segments']), t
         mean = (b[-1] - b[0]) / (len(b) - 1)
-        assert all(.6 * mean < y - x < 1.5 * mean for x, y in zip(b, b[1:])), t
+        lo, hi = (.25, 3.5) if t == 'fall_full' else (.6, 1.5)                    # Fall opens rubato
+        assert all(lo * mean < y - x < hi * mean for x, y in zip(b, b[1:])), t
         assert not {n for e in s.events for n, *_ in e[2].tones if not book.cl.color_for(n, pal)}, t
         assert set(info['drive']) <= set(clips), t
 
@@ -99,5 +100,8 @@ def test_arcs_hold_until_their_moment():
     assert all(a.settings(b, info)['Blend'] == 0 for b in range(0, 803))
     assert all(abs(a.settings(b, info)['Affect'] - .509) < 1e-6 for b in range(0, 1283))
     assert abs(a.settings(1000, info)['Blend'] - .55) < 1e-6 and a.settings(1200, info)['Blend'] == 0
-    marks = [b for b, d in info['arc'] if 'Blendto' in d]
-    assert all(a.settings(b, info)['Blend'] == 0 for b in marks)
+    for t in TUNES.values():                                              # a look is only ever swapped while it is invisible
+        for b, d in t.get('arc', []):
+            assert b == 0 or 'Blendto' not in d or a.settings(b, t)['Blend'] == 0, (t['title'], b)
+    f = TUNES['fall_full']
+    assert a.settings(768 + 56, f)['Edges'] > a.settings(768, f)['Edges'] > a.settings(767.5, f)['Edges'] + .2      # the hits build

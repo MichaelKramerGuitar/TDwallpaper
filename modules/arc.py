@@ -1,17 +1,20 @@
 # The arc of a long video: settings that change with the tune (tunes.json, "arc": [[beat, {setting: value}], ...]).
 # Numbers glide from one mark to the next; Blendto switches on its mark (while Blend is 0). Settings an arc does not
 # name, and tunes without an arc, follow the sliders. The Arc toggle in the window turns it off.
+# "breathe" opens and closes the calm centre once per phrase; "hits" ([beat, power]) strike and ring off.
+import math
+
 NUM = ['Blend', 'Affect', 'Edges', 'Calm', 'Reach']
-LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points']
+LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points', 'veil']
 
 
 def settings(beat, info):
     W = op.Wallpaper
     out = {k: float(getattr(W.par, k).eval()) for k in NUM}
     out['Blendto'] = W.par.Blendto.menuIndex
-    marks = info.get('arc')
-    if not marks or not W.par.Arc.eval():
+    if not W.par.Arc.eval():
         return out
+    marks = info.get('arc') or []
     for k in NUM:
         pts = [(b, d[k]) for b, d in marks if k in d]
         if not pts:
@@ -28,4 +31,16 @@ def settings(beat, info):
     to = [d['Blendto'] for b, d in marks if 'Blendto' in d and b <= beat]
     if to:
         out['Blendto'] = LOOKS.index(to[-1])
+    br = info.get('breathe')                                             # the phrase as one breath: opens, then settles
+    if br:
+        k = .5 - .5 * math.cos(2 * math.pi * beat / br['beats'])
+        out['Calm'] = min(max(out['Calm'] - br.get('Calm', 0) * k, .05), .95)
+        out['Edges'] = max(out['Edges'] * (1 + br.get('Edges', 0) * k * 2), 0)
+    s = 0.0                                                                # hits: they land at once and ring off
+    for at, power in info.get('hits') or []:
+        if 0 <= beat - at < 4:
+            s = max(s, power * math.exp(-(beat - at) / .55))
+    out['Affect'] = min(out['Affect'] + .45 * s, 1)
+    out['Edges'] += .75 * s
+    out['Calm'] -= .16 * s
     return out

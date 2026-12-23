@@ -23,6 +23,15 @@ def info():
     return _M['info'][tune()]
 
 
+def glide(rows, s):
+    """Blur along time (columns), sigma s, ends held."""
+    k = np.exp(-.5 * (np.arange(-int(3 * s), int(3 * s) + 1) / s) ** 2)
+    k /= k.sum()
+    pad = len(k) // 2
+    w = np.concatenate([np.repeat(rows[:, :1], pad, 1), rows, np.repeat(rows[:, -1:], pad, 1)], 1)
+    return np.apply_along_axis(lambda v: np.convolve(v, k, 'valid'), 1, w)
+
+
 def music():
     t = tune()
     if t not in _M:
@@ -42,13 +51,13 @@ def music():
         # the calm centre: when chords fly by faster than 1.2 s it glides between their colours instead of flickering
         spb = rel[-1] / n
         centre = np.stack(rows[1:])
-        if np.median(m.durs) * spb < 1.2:
-            s = .45 / spb * 4                                                # sigma 0.45 s, in columns
-            k = np.exp(-.5 * (np.arange(-int(3 * s), int(3 * s) + 1) / s) ** 2)
-            k /= k.sum()
-            pad = len(k) // 2
-            wrap = np.concatenate([centre[:, -pad:], centre, centre[:, :pad]], 1)
-            centre = np.apply_along_axis(lambda v: np.convolve(v, k, 'valid'), 1, wrap)
+        linger = info().get('linger')                                      # seconds a colour takes to let go (Fall)
+        if linger:
+            centre = glide(centre, linger / spb * 4)
+            rows[0] = glide(rows[0][None], .7 * linger / spb * 4)[0]
+            rows[1:] = list(glide(np.stack(rows[1:]), .3 * linger / spb * 4))
+        elif np.median(m.durs) * spb < 1.2:
+            centre = glide(centre, .45 / spb * 4)
         _M[t] = dict(m=m, n=n, centre=centre, mics=mics, rel=rel, chords=np.dstack([np.stack(rows), np.ones((5, n * 4), np.float32)]).astype(np.float32))
     return _M[t]
 

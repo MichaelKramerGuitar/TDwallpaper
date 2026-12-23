@@ -10,7 +10,7 @@ import sys
 
 P = op('/project1')
 F = project.folder
-LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points']
+LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points', 'veil']
 FPS = 30
 
 
@@ -54,8 +54,8 @@ if not hasattr(W.par, 'Look'):
         q.normMin, q.normMax, q.min, q.max, q.clampMin, q.clampMax = lo, hi, lo, hi, True, True
         q.default = q.val = default
 
-    menu('Look', 'Look  (keys 1-5)')
-    menu('Blendto', 'Blend toward  (shift 1-5)')
+    menu('Look', 'Look  (keys 1-6)')
+    menu('Blendto', 'Blend toward  (shift 1-6)')
     num('Blend', 'Blend', 0.)
     num('Affect', 'Affect', .6)
     num('Edges', 'Edges', 1., 0., 1.5)
@@ -91,6 +91,8 @@ if not hasattr(W.par, 'Arc'):
 import json
 TUNES = json.load(open(F + '/tunes.json', encoding='utf-8'))
 was = W.par.Tune.eval()
+for n in ('Look', 'Blendto'):                                          # looks added since the settings were made
+    getattr(W.par, n).menuNames, getattr(W.par, n).menuLabels = LOOKS, [x.capitalize() for x in LOOKS]
 W.par.Tune.menuNames, W.par.Tune.menuLabels = list(TUNES), [v['title'] for v in TUNES.values()]
 W.par.Tune = was if was in TUNES else 'dysphunktional'
 
@@ -198,6 +200,9 @@ shader('look_wash', ['frame', 'expo'], 450, 0)
 shader('look_echo', ['frame', 'echo_back'], 450, -150, 'rgba16float')
 feedback('echo_back', 'look_echo', 'frame', 450, -350)
 shader('look_points', ['frame'], 450, -500)
+shader('veil', ['look_ink', 'veil_back'], 450, -650, 'rgba16float')
+feedback('veil_back', 'veil', 'look_ink', 250, -650)
+shader('look_veil', ['veil', 'look_ink', 'expo'], 650, -650)
 for n, par, y in (('pick_a', 'Look', 150), ('pick_b', 'Blendto', 0)):
     s = ensure(W, switchTOP, n, 700, y)
     for i, l in enumerate(LOOKS):

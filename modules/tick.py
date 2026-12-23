@@ -1,7 +1,7 @@
 # Execute DAT: every frame, where are we in the tune -> the `now` CHOP that all shaders read.
 import numpy as np
 
-LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points']
+LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points', 'veil']
 _LAST = {}
 
 

@@ -1,12 +1,12 @@
-# Keyboard In DAT: 1-5 pick a look, shift+1-5 pick the look to blend toward, Space = play / pause, T = tour.
-LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points']
+# Keyboard In DAT: 1-6 pick a look, shift+1-6 pick the look to blend toward, Space = play / pause, T = tour.
+LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points', 'veil']
 
 
 def onKey(dat, key, character, alt, lAlt, rAlt, ctrl, lCtrl, rCtrl, shift, lShift, rShift, state, time, cmd, lCmd, rCmd):
     if not state or ctrl or alt:
         return
     W = op.Wallpaper
-    if key in '12345' and len(key) == 1:
+    if key in '123456' and len(key) == 1:
         if shift:
             W.par.Blendto = LOOKS[int(key) - 1]
         else:
