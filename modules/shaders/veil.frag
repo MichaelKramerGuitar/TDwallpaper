@@ -9,6 +9,6 @@ void main() {
     vec3 p = texture(sTD2DInputs[1], from).rgb * .972;
     vec3 ink = texture(sTD2DInputs[0], uv).rgb;
     vec3 line = max(ink - .10, 0.) * 1.1;
-    vec3 trail = max(p, line * .5);
+    vec3 trail = max(p, line * (.5 + 1.0 * uNow.z * uNow.z));
     fragColor = vec4(clamp(trail, 0., 1.), 1.);
 }

@@ -17,9 +17,10 @@ def onFrameStart(frame):
     info, total = mu.info(), mu.seconds()
     dr = W.op('drive').module.at(mu.tune(), total, min(t, total - 1e-3))
     st = W.op('arc').module.settings(b, info)
+    vals_hit = max(float(mic[2]), st.get('strike', 0))                     # a written hit counts as a drum attack
     left = min(total, info.get('max_seconds', 1e9)) - t
     dim = min(max(left / info['fade_out'], 0), 1) if info.get('fade_out') else 1.0
-    vals = [b, t] + [float(x) for x in mic]
+    vals = [b, t, float(mic[0]), float(mic[1]), vals_hit, float(mic[3])]
     for i, v in enumerate([dr['fa'], dr['fb'], dr['mix'], dr['aa'], dr['ca'], dr['ab'], dr['cb'], dr['vpy'], dr['vpyw'], dr['vpxw'],
                            dim, mu.beats(), st['Blend'], st['Affect'], st['Edges'], st['Calm'], st['Reach'], st['Blendto']]):
         getattr(n, 'const%dvalue' % (18 + i)).val = v

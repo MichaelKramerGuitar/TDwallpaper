@@ -36,6 +36,7 @@ def settings(beat, info):
         k = .5 - .5 * math.cos(2 * math.pi * beat / br['beats'])
         out['Calm'] = min(max(out['Calm'] - br.get('Calm', 0) * k, .05), .95)
         out['Edges'] = max(out['Edges'] * (1 + br.get('Edges', 0) * k * 2), 0)
+    out['strike'] = 0.0
     s = 0.0                                                                # hits: they land at once and ring off
     for at, power in info.get('hits') or []:
         if 0 <= beat - at < 4:
@@ -43,4 +44,5 @@ def settings(beat, info):
     out['Affect'] = min(out['Affect'] + .45 * s, 1)
     out['Edges'] += .75 * s
     out['Calm'] -= .16 * s
+    out['strike'] = s
     return out

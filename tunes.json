@@ -140,10 +140,10 @@
  "fall_full": {
   "title": "Fall (full)",
   "drive": [
+   "04",
    "01",
    "02",
-   "03",
-   "04"
+   "03"
   ],
   "crossfade": 6.0,
   "fade_out": 3.0,
@@ -223,31 +223,24 @@
    [
     0,
     {
-     "Blendto": "dusk",
-     "Blend": 0.62,
+     "Blendto": "veil",
+     "Blend": 0.9,
      "Affect": 0.509,
-     "Edges": 0.16,
+     "Edges": 0.12,
      "Reach": 4.6
     }
    ],
    [
     48,
     {
-     "Blend": 0.62,
-     "Edges": 0.16
-    }
-   ],
-   [
-    63,
-    {
-     "Blend": 0
+     "Blend": 0.9,
+     "Edges": 0.18
     }
    ],
    [
     64,
     {
-     "Blendto": "veil",
-     "Blend": 0
+     "Blend": 0.45
     }
    ],
    [
@@ -320,14 +313,22 @@
    [
     736,
     {
-     "Blend": 0.8
+     "Blend": 0.7
     }
    ],
    [
     768,
     {
-     "Blend": 0.8,
-     "Edges": 0.43,
+     "Blend": 0.7,
+     "Edges": 0.45,
+     "Affect": 0.509
+    }
+   ],
+   [
+    832,
+    {
+     "Blend": 0.7,
+     "Edges": 0.45,
      "Affect": 0.509
     }
    ],

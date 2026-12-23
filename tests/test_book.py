@@ -97,6 +97,7 @@ def test_arcs_hold_until_their_moment():
     par = types.SimpleNamespace(Blend=P(0), Affect=P(.509), Edges=P(.43), Calm=P(.46), Reach=P(3.39), Blendto=P('ink'), Arc=P(True))
     a.op = types.SimpleNamespace(Wallpaper=types.SimpleNamespace(par=par))
     info = TUNES['dysphunktional_full']
+    assert a.settings(100, info).get('strike', 0) == 0
     assert all(a.settings(b, info)['Blend'] == 0 for b in range(0, 803))
     assert all(abs(a.settings(b, info)['Affect'] - .509) < 1e-6 for b in range(0, 1283))
     assert abs(a.settings(1000, info)['Blend'] - .55) < 1e-6 and a.settings(1200, info)['Blend'] == 0
