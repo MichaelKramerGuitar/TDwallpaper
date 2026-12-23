@@ -82,3 +82,22 @@ def test_the_drive_is_continuous():
             for f, share in (('fa', 1 - prev['mix']), ('fb', prev['mix'])):     # a visible player never jumps
                 assert share < .01 or abs(s[f] - prev[f]) < 3, (i, f, prev, s)
         prev = s
+
+
+def test_arcs_hold_until_their_moment():
+    """Every number an arc uses is pinned at beat 0 and at the last mark before it moves."""
+    import types
+    a = types.ModuleType('arc')
+    exec(open(os.path.join(book.ROOT, 'modules', 'arc.py')).read(), a.__dict__)
+
+    class P:
+        def __init__(s, v): s.v, s.menuIndex = v, 1
+        def eval(s): return s.v
+    par = types.SimpleNamespace(Blend=P(0), Affect=P(.509), Edges=P(.43), Calm=P(.46), Reach=P(3.39), Blendto=P('ink'), Arc=P(True))
+    a.op = types.SimpleNamespace(Wallpaper=types.SimpleNamespace(par=par))
+    info = TUNES['dysphunktional_full']
+    assert all(a.settings(b, info)['Blend'] == 0 for b in range(0, 803))
+    assert all(abs(a.settings(b, info)['Affect'] - .509) < 1e-6 for b in range(0, 1283))
+    assert abs(a.settings(1000, info)['Blend'] - .55) < 1e-6 and a.settings(1200, info)['Blend'] == 0
+    marks = [b for b, d in info['arc'] if 'Blendto' in d]
+    assert all(a.settings(b, info)['Blend'] == 0 for b in marks)
