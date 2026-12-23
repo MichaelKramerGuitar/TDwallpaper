@@ -2,6 +2,8 @@
 def onValueChange(par, prev):
     if par.name == 'Play':
         op('/').time.play = bool(par.eval())
+    elif par.name == 'Tune':
+        op.Wallpaper.op('tunes').module.load()
     elif par.name == 'Preset':
         op.Wallpaper.op('export').module.load_settings(par.eval())
     return

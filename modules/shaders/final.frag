@@ -1,15 +1,14 @@
 // The mix of looks + the music at the edges. 0 = near-real footage (dusk), 1 = mixed looks, 2 = mics, 3 = chords
 // The road ahead is the form ahead: a chord starts small down the road and reaches the edge as it sounds.
 vec4 mics(float b) {
-    float x = mod(b, 160.) * 16., i = floor(x);
-    ivec2 a = ivec2(int(mod(i, 1280.)), int(i / 1280.));
-    float j = mod(i + 1., 2560.);
-    return mix(texelFetch(sTD2DInputs[2], a, 0), texelFetch(sTD2DInputs[2], ivec2(int(mod(j, 1280.)), int(j / 1280.)), 0), x - i);
+    float n = uFoot.z * 16., x = mod(b, uFoot.z) * 16., i = floor(x), j = mod(i + 1., n);
+    return mix(texelFetch(sTD2DInputs[2], ivec2(int(mod(i, 1280.)), int(i / 1280.)), 0),
+               texelFetch(sTD2DInputs[2], ivec2(int(mod(j, 1280.)), int(j / 1280.)), 0), x - i);
 }
 vec3 chord(float b, int row) {
-    float x = mod(b, 160.) * 4., i = floor(x);
+    float n = uFoot.z * 4., x = mod(b, uFoot.z) * 4., i = floor(x);
     return mix(texelFetch(sTD2DInputs[3], ivec2(int(i), row), 0).rgb,
-               texelFetch(sTD2DInputs[3], ivec2(int(mod(i + 1., 640.)), row), 0).rgb, x - i);
+               texelFetch(sTD2DInputs[3], ivec2(int(mod(i + 1., n)), row), 0).rgb, x - i);
 }
 void main() {
     vec2 uv = vUV.st, d = uv - uVP.xy;

@@ -1,8 +1,9 @@
 """The tune as textures and numbers, for TouchDesigner (Script TOP callbacks + the clock).
 
-chords texture, 640 x 5 (4 columns a beat): row 0 root (long melt), 1 root (short melt), 2-4 the other chord tones.
-mics texture, 1280 x 2 (16 columns a beat): r = guitar/bass mic mids, g = drum mic highs, b = drum attacks, a = lows.
+chords texture, 4 columns a beat x 5 rows: row 0 root (long melt), 1 root (short melt), 2-4 the other chord tones.
+mics texture, 1280 wide, wrapped, 16 columns a beat: r = guitar/bass mic mids, g = drum mic highs, b = drum attacks, a = lows.
 """
+import json
 import os
 import sys
 
@@ -11,27 +12,48 @@ import numpy as np
 _M = {}
 
 
+def tune():
+    return op.Wallpaper.par.Tune.eval()
+
+
+def info():
+    if 'info' not in _M:
+        with open(os.path.join(project.folder, 'tunes.json'), encoding='utf-8') as f:
+            _M['info'] = json.load(f)
+    return _M['info'][tune()]
+
+
 def music():
-    if 'm' not in _M:
-        t = os.path.join(project.folder, 'tools')
-        if t not in sys.path:
-            sys.path.insert(0, t)
+    t = tune()
+    if t not in _M:
+        p = os.path.join(project.folder, 'tools')
+        if p not in sys.path:
+            sys.path.insert(0, p)
         import look
-        m = look.Music('dysphunktional', os.path.join(project.folder, 'private', 'pilot', 'mics.json'))
-        b = np.arange(2560) / 16.0
+        m = look.Music(t, os.path.join(project.folder, 'private', 'tunes', t + '_mics.json'))
+        n = m.total
+        b = np.arange(n * 16) / 16.0
         hi = m.env('Tr2_high', b)
         hit = look.smooth(np.clip((hi - m.env('Tr2_high', b - .16)) * 3.2, 0, 1), .05, .8)
-        _M.update(m=m, mics=np.stack([m.env('Tr1_mid', b), hi, hit, m.env('Tr1_low', b)], 1).astype(np.float32),
-                  rel=m.beats - m.beats[0])
-        q = np.arange(640) / 4.0
+        mics = np.stack([m.env('Tr1_mid', b), hi, hit, m.env('Tr1_low', b)], 1).astype(np.float32)
+        q = np.arange(n * 4) / 4.0
         rows = [m.colour(q, m.root, 2.5), m.colour(q, m.root, 1.0)] + [m.colour(q, m.tones[:, k], 1.0) for k in range(3)]
-        _M['chords'] = np.dstack([np.stack(rows), np.ones((5, 640), np.float32)]).astype(np.float32)
-    return _M
+        rel = m.beats - m.beats[0]
+        _M[t] = dict(m=m, n=n, mics=mics, rel=rel, chords=np.dstack([np.stack(rows), np.ones((5, n * 4), np.float32)]).astype(np.float32))
+    return _M[t]
 
 
-def beat_at(seconds):
+def beats():
+    return music()['n']
+
+
+def seconds():
+    return float(music()['rel'][-1])
+
+
+def beat_at(s):
     m = music()
-    return float(np.interp(seconds, m['rel'], np.arange(len(m['rel'])))) % 160.0
+    return float(np.interp(s, m['rel'], np.arange(len(m['rel'])))) % m['n']
 
 
 def sample(table, beat, per):
@@ -42,16 +64,23 @@ def sample(table, beat, per):
     return t[i] * (1 - k) + t[(i + 1) % len(t)] * k
 
 
-def chord_name(beat):
-    ev = music()['m'].song.events
-    e = [e for e in ev if e[0] <= beat][-1]
-    return e[2].symbol, e[6], e[3]
+def where(beat):
+    """(chord symbol, bar in the chorus, bars in a chorus, section)"""
+    m = music()['m']
+    e = [e for e in m.events if e[0] <= beat + 1e-6][-1]
+    return e[2].symbol, e[6], m.song.chorus_bars, e[3]
 
 
 # ---- Script TOP callbacks (the op's name picks the texture)
 def onCook(scriptOp):
     m = music()
-    a = m['chords'] if scriptOp.name == 'chords' else m['mics'].reshape(2, 1280, 4)
+    if scriptOp.name == 'chords':
+        a = m['chords']
+    else:
+        rows = int(np.ceil(len(m['mics']) / 1280.0))
+        a = np.zeros((rows * 1280, 4), np.float32)
+        a[:len(m['mics'])] = m['mics']
+        a = a.reshape(rows, 1280, 4)
     scriptOp.copyNumpyArray(np.ascontiguousarray(a))
 
 

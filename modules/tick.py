@@ -17,16 +17,17 @@ def onFrameStart(frame):
     vals = [b, t] + [float(x) for x in mic]
     for i, v in enumerate(vals):
         getattr(n, 'const%dvalue' % i).val = v
-    ch = mu.music()['chords'][:, int(b * 4) % 640, :3]
+    ch = mu.music()['chords'][:, int(b * 4) % (mu.beats() * 4), :3]
     for r in range(4):                                       # root, then the three other tones
         for k in range(3):
             getattr(n, 'const%dvalue' % (6 + r * 3 + k)).val = float(ch[r + 1][k])
     bar = int(b // 4)
     extra = X.status()
-    if (bar, extra) != _LAST.get('shown'):
-        _LAST['shown'] = (bar, extra)
-        name, _, sec = mu.chord_name(b)
-        W.op('status').par.text = 'bar %d / 40    %s    %s\n%s' % (bar + 1, sec, name, extra)
+    ev = mu.where(b)
+    if (ev, extra) != _LAST.get('shown'):
+        _LAST['shown'] = (ev, extra)
+        name, cb, nb, sec = mu.where(b)
+        W.op('status').par.text = 'bar %d / %d    %s    %s\n%s' % (cb, nb, sec, name, extra)
     if bar != _LAST.get('bar'):
         _LAST['bar'] = bar
         if W.par.Tour.eval() and bar % 8 == 0:               # a new look every 8 bars

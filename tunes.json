@@ -1,0 +1,43 @@
+{
+ "dysphunktional": {
+  "title": "Dysphunktional",
+  "clip": "private/pilot/clip12_clean_hap.mov",
+  "aspect": 0.625,
+  "cx": 0.55,
+  "vpy": 0.26,
+  "vpy_wide": 0.34
+ },
+ "lazy_bird": {
+  "title": "Lazy Bird",
+  "clip": "private/clips/13_brooklyn_night.mp4",
+  "aspect": 0.8523,
+  "cx": 0.45,
+  "vpy": 0.22,
+  "vpy_wide": 0.22
+ },
+ "strollin": {
+  "title": "Strollin'",
+  "clip": "private/clips/05_gw_bridge.mp4",
+  "aspect": 0.8721,
+  "cx": 0.42,
+  "vpy": 0.21,
+  "vpy_wide": 0.21,
+  "max_seconds": 59.4
+ },
+ "fall": {
+  "title": "Fall",
+  "clip": "private/clips/03_trees.mp4",
+  "aspect": 0.8272,
+  "cx": 0.58,
+  "vpy": 0.27,
+  "vpy_wide": 0.27
+ },
+ "down": {
+  "title": "Down",
+  "clip": "private/clips/11_brooklyn_dusk.mp4",
+  "aspect": 0.8272,
+  "cx": 0.42,
+  "vpy": 0.21,
+  "vpy_wide": 0.21
+ }
+}

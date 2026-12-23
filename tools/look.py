@@ -37,7 +37,11 @@ class Music:
         self.beats = np.array(json.load(open(os.path.join(book.ROOT, 'beatmaps', tune + '.json')))['beats'])
         self.m = json.load(open(mics))
         ev = self.song.events
+        reps = int(round((len(self.beats) - 1) / self.song.chorus_beats))          # an excerpt can hold several choruses
+        ev = [(e[0] + r * self.song.chorus_beats,) + tuple(e[1:]) for r in range(reps) for e in ev]
+        self.events, self.total = ev, len(self.beats) - 1
         self.starts = np.array([e[0] for e in ev])
+        self.durs = np.array([e[1] for e in ev])
         self.root = np.array([rgb(e[2].root) for e in ev])
         self.tones = np.array([[rgb(n) for n, *_ in (e[2].tones * 2)[1:4]] for e in ev])
 
@@ -49,7 +53,7 @@ class Music:
         i = np.clip(np.searchsorted(self.starts, beat, side='right') - 1, 0, len(self.starts) - 1)
         j = np.minimum(i + 1, len(self.starts) - 1)
         nxt = np.where(j > i, self.starts[j], 1e9)
-        k = smooth(beat, nxt - melt, nxt + .01)[..., None]
+        k = smooth(beat, nxt - np.minimum(melt, .8 * self.durs[i]), nxt + .01)[..., None]   # quick chords melt quicker
         return table[i] * (1 - k) + table[j] * k
 
     def env(self, name, beat):

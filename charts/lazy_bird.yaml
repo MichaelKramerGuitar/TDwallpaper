@@ -1,0 +1,66 @@
+# Lazy Bird - John Coltrane. Changes from Michael's leadsheet (tools/make_charts.py); key-free.
+schema: tdlive-chart/0.2
+id: lazy_bird
+title: "Lazy Bird"
+composer: John Coltrane
+status: playable
+changes_notation: roman
+default_key: G
+tempo: { bpm: 200 }
+notes: >-
+  Home G major.
+
+rhythm:
+  meter: { beats: 4, unit: 4 }
+  accents: [1, 3]
+  feel: swing
+
+pitch:
+  melodic_nodes: []
+  harmonies: []
+
+form:
+  sections:
+    - { name: A1, shape: 8 }
+    - { name: A2, shape: 8 }
+    - { name: B, shape: 8 }
+    - { name: A3, shape: 8 }
+  order: [A1, A2, B, A3]
+
+changes:
+  A1:
+    - [['ii-7', 2], ['V7', 2]]                            # A-7 D7
+    - [['iv-7', 2], ['bVII7', 2]]                         # C-7 F7
+    - [['bvii-7', 4]]                                     # F-7
+    - [['bIII7', 4]]                                      # Bb7
+    - [['bVImaj7', 4]]                                    # Ebmaj7
+    - [['ii-7', 2], ['V7', 2]]                            # A-7 D7
+    - [['Imaj7', 4]]                                      # Gmaj7
+    - [['iii-7', 2], ['bIII7', 2]]                        # B-7 Bb7
+  A2:
+    - [['ii-7', 2], ['V7', 2]]                            # A-7 D7
+    - [['iv-7', 2], ['bVII7', 2]]                         # C-7 F7
+    - [['bvii-7', 4]]                                     # F-7
+    - [['bIII7', 4]]                                      # Bb7
+    - [['bVImaj7', 4]]                                    # Ebmaj7
+    - [['ii-7', 2], ['V7', 2]]                            # A-7 D7
+    - [['Imaj7', 4]]                                      # Gmaj7
+    - [['ii-7', 2], ['biiio7', 2]]                        # A-7 Bbo7
+  B:
+    - [['iii-7', 4]]                                      # B-7
+    - [['VI7', 4]]                                        # E7
+    - [['IImaj7', 4]]                                     # Amaj7
+    - [['biii-7', 2], ['bVI7', 2]]                        # Bb-7 Eb7
+    - [['ii-7', 4]]                                       # A-7
+    - [['V7', 4]]                                         # D7
+    - [['Imaj7', 4]]                                      # Gmaj7
+    - [['bii-7', 2], ['bV7', 2]]                          # Ab-7 Db7
+  A3:
+    - [['ii-7', 2], ['V7', 2]]                            # A-7 D7
+    - [['iv-7', 2], ['bVII7', 2]]                         # C-7 F7
+    - [['bvii-7', 4]]                                     # F-7
+    - [['bIII7', 4]]                                      # Bb7
+    - [['bVImaj7', 4]]                                    # Ebmaj7
+    - [['ii-7', 2], ['V7', 2]]                            # A-7 D7
+    - [['Imaj7', 4]]                                      # Gmaj7
+    - [['iii-7', 2], ['bIII7', 2]]                        # B-7 Bb7

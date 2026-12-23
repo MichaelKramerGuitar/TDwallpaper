@@ -11,7 +11,7 @@ import sys
 P = op('/project1')
 F = project.folder
 LOOKS = ['dusk', 'ink', 'wash', 'echo', 'points']
-FPS, FRAMES = 30, 2154
+FPS = 30
 
 
 def ensure(parent, optype, name, x=0, y=0):
@@ -35,7 +35,7 @@ for n in ('look', 'book', 'harmony', 'chartlib', 'formclock'):          # our ow
 project.cookRate = FPS
 T = op('/').time
 T.rate = FPS
-T.start, T.end, T.rangeStart, T.rangeEnd = 1, FRAMES, 1, FRAMES
+T.start = T.rangeStart = 1
 T.loop = True
 project.realTime = True
 
@@ -78,7 +78,20 @@ if not hasattr(W.par, 'Export'):
     pg.appendPulse('Export', label='EXPORT  (mp4, 1080p)')
     pg.appendPulse('Stopexport', label='Stop export')
 
+if not hasattr(W.par, 'Tune'):
+    pg = W.appendCustomPage('Tune')
+    q = pg.appendMenu('Tune', label='Tune')[0]
+    for n in ('Footaspect', 'Footx', 'Vpy', 'Vpywide', 'Beats'):       # set by modules/tunes.py from tunes.json
+        pg.appendFloat(n, label=n)
+    W.sortCustomPages('Tune', 'Looks')
+import json
+TUNES = json.load(open(F + '/tunes.json', encoding='utf-8'))
+was = W.par.Tune.eval()
+W.par.Tune.menuNames, W.par.Tune.menuLabels = list(TUNES), [v['title'] for v in TUNES.values()]
+W.par.Tune = was if was in TUNES else 'dysphunktional'
+
 # ---- time and music
+synced(W, textDAT, 'tunes', 'modules/tunes.py', -600, 450)
 synced(W, textDAT, 'export', 'modules/export.py', -800, 450)
 synced(W, textDAT, 'music', 'modules/music.py', -800, 300)
 now = ensure(W, constantCHOP, 'now', -600, 300)
@@ -92,7 +105,7 @@ tick.par.framestart = True
 tick.par.active = True
 ctl = synced(W, parameterexecuteDAT, 'controls', 'modules/controls.py', -800, 0)
 ctl.par.op = W.path
-ctl.par.pars = 'Play Restart Preset Savesettings Export Stopexport'
+ctl.par.pars = 'Tune Play Restart Preset Savesettings Export Stopexport'
 ctl.par.valuechange = True
 ctl.par.onpulse = True
 kcb = synced(W, textDAT, 'keys_callbacks', 'modules/keys.py', -800, -150)
@@ -104,10 +117,8 @@ for n, w, h in (('chords', 640, 5), ('mics', 1280, 2)):
     s.par.outputresolution = 'custom'
     s.par.resolutionw, s.par.resolutionh = w, h
     s.par.format = 'rgba32float'
-    s.cook(force=True)
 
 snd = ensure(W, audiofileinCHOP, 'sound', -800, -350)
-snd.par.file = 'private/pilot/chorus.wav'
 snd.par.playmode = 'locked'
 spk = ensure(W, audiodeviceoutCHOP, 'speakers', -600, -350)
 spk.inputConnectors[0].connect(snd)
@@ -137,7 +148,8 @@ def shader(name, inputs, x, y, fmt='rgba8fixed'):
     wide = "(op.Wallpaper.par.Format.eval() == 'wide')"
     vecs = [('uNow', [N % 'beat', N % 'seconds', N % 'hit', N % 'guitar']),
             ('uSet', [U % 'Affect', U % 'Edges', "%s * (.65 if %s else 1)" % (U % 'Calm', wide), U % 'Reach']),
-            ('uVP', ['.5', '.34 if %s else .26' % wide, '1 if %s else 0' % wide, N % 'low'])]
+            ('uFoot', [U % 'Footaspect', U % 'Footx', U % 'Beats', '0']),
+            ('uVP', ['.5', '%s if %s else %s' % (U % 'Vpywide', wide, U % 'Vpy'), '1 if %s else 0' % wide, N % 'low'])]
     vecs += [(u, [N % (t + c) for c in 'rgb'] + ['1']) for u, t in (('uRoot', 'root'), ('uTone1', 'ta'), ('uTone2', 'tb'), ('uTone3', 'tc'))]
     g.seq.vec.numBlocks = len(vecs)
     for i, (u, ex) in enumerate(vecs):
@@ -155,10 +167,10 @@ def feedback(name, target, first, x, y):
 
 
 mov = ensure(W, moviefileinTOP, 'footage', -400, 0)
-mov.par.file = 'private/pilot/clip12_clean_hap.mov'
 mov.par.playmode = 'specify'
-mov.par.indexunit = 'frames'
-mov.par.index.expr = 'op("/").time.frame - 1'
+mov.par.indexunit = 'fraction'
+mov.par.interp = True                          # in-between frames, so any clip can stretch to any tune
+mov.par.index.expr = '(op("/").time.frame - 1) / op("/").time.rangeEnd'
 small = ensure(W, resolutionTOP, 'small', -200, -150)
 small.inputConnectors[0].connect(mov)
 small.par.outputresolution = 'custom'
@@ -196,6 +208,7 @@ movie.par.qualityscale = 1
 movie.par.fps = FPS
 movie.par.record = False
 W.op('export').module.refresh_presets()
+W.op('tunes').module.load()
 
 # ---- the window: picture on the left, controls on the right
 UI = ensure(P, containerCOMP, 'window_panel', 250, 0)

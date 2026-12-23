@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import time
 
-FRAMES, WARM = 2154, 30
+WARM = 30
 SETTINGS = ['Look', 'Blendto', 'Blend', 'Affect', 'Edges', 'Calm', 'Reach', 'Format']
 J = {'state': 'idle', 'proc': None, 'msg': '', 'n': 0}
 
@@ -61,7 +61,12 @@ def start():
     os.makedirs(os.path.join(project.folder, 'Exports'), exist_ok=True)
     blend = '-%s%d' % (W.par.Blendto.eval(), round(W.par.Blend.eval() * 100)) if W.par.Blend.eval() > 0 else ''
     tag = 'tour' if W.par.Tour.eval() else W.par.Look.eval() + blend
-    base = 'Dysphunktional_%s_%s_%s' % (tag, W.par.Format.eval(), time.strftime('%Y%m%d_%H%M%S'))
+    mu = W.op('music').module
+    J['frames'] = W.op('tunes').module.frames()
+    J['sec'] = min(mu.seconds(), mu.info().get('max_seconds', 1e9))
+    J['wav'] = os.path.join(project.folder, 'private', 'tunes', mu.tune() + '.wav')
+    title = mu.info()['title'].replace(' ', '').replace("'", '')
+    base = '%s_%s_%s_%s' % (title, tag, W.par.Format.eval(), time.strftime('%Y%m%d_%H%M%S'))
     J.update(state='warm', base=base, n=0, msg='', wide=W.par.Format.eval() == 'wide', t0=time.time(), set=settings())
     m = W.op('movie')
     m.par.record = False
@@ -69,7 +74,7 @@ def start():
     W.op('speakers').par.active = False
     project.realTime = False
     op('/').time.play = True
-    op('/').time.frame = FRAMES - WARM
+    op('/').time.frame = J['frames'] - WARM
 
 
 def cancel():
@@ -106,7 +111,7 @@ def frame_start():
         J.update(state='record', n=1)
     elif s == 'record':
         J['n'] += 1
-        if J['n'] > FRAMES:
+        if J['n'] > J['frames']:
             m.par.record = False
             _live()
             J.update(state='closing', n=0)
@@ -138,11 +143,12 @@ def _encode():
     e = os.path.join(F, 'Exports', J['base'])
     w, h = (1920, 1080) if J['wide'] else (1080, 1920)
     J['log'] = e + '_log.txt'
-    cmd = [find_ffmpeg(), '-y', '-loglevel', 'error', '-i', e + '_raw.mov', '-i', os.path.join(F, 'private', 'pilot', 'chorus.wav'),
+    J['fade'] = .35 if op.Wallpaper.op('music').module.info().get('max_seconds') else .006
+    cmd = [find_ffmpeg(), '-y', '-loglevel', 'error', '-i', e + '_raw.mov', '-i', J['wav'],
            '-map', '0:v', '-map', '1:a', '-vf',
            'scale=%d:%d:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p' % (w, h),
            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-maxrate', '30M', '-bufsize', '60M', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-           '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', '71.796', e + '.mp4']
+           '-af', 'afade=t=out:st=%.3f:d=%.3f' % (J['sec'] - J['fade'], J['fade']), '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', '-t', '%.3f' % J['sec'], e + '.mp4']
     with open(e + '.json', 'w', encoding='utf-8') as f:
         json.dump(J['set'], f, indent=1)
     with open(J['log'], 'w') as log:
@@ -153,7 +159,7 @@ def _encode():
 def status():
     s = J['state']
     if s in ('warm', 'record'):
-        return 'exporting  %d%%' % (100 * J['n'] / FRAMES)
+        return 'exporting  %d%%' % (100 * J['n'] / J['frames'])
     if s == 'closing' or s.startswith('encode'):
         return 'making the mp4 ...'
     return J['msg']

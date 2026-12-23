@@ -1,0 +1,74 @@
+# Down - Michael Kramer. Changes from Michael's leadsheet (tools/make_charts.py); key-free.
+schema: tdlive-chart/0.2
+id: down
+title: "Down"
+composer: Michael Kramer
+status: playable
+changes_notation: roman
+default_key: Ab
+tempo: { bpm: 112 }
+notes: >-
+  Home Ab major. D is the three-against-four figure, four bars played twice.
+
+rhythm:
+  meter: { beats: 4, unit: 4 }
+  accents: [1, 3]
+  feel: swing
+
+pitch:
+  melodic_nodes: []
+  harmonies: []
+
+form:
+  sections:
+    - { name: A, shape: 8 }
+    - { name: B, shape: 8 }
+    - { name: C, shape: 16 }
+    - { name: D, shape: 8 }
+  order: [A, B, C, D]
+
+changes:
+  A:
+    - [['Imaj7', 1.5], ['iii-7b9', 2.5]]                  # Abmaj7 C-7b9
+    - [['iii-7b9', 4]]                                    # C-7b9
+    - [['ii-7', 1.5], ['vi-7', 2.5]]                      # Bb-7 F-7
+    - [['vi-7', 2], ['V/3', 2]]                           # F-7 Eb/G
+    - [['IV/5', 1.5], ['III/6', 1.5], ['III/b7', 1]]      # Db/Ab C/A C/Bb
+    - [['III/b7', 0.5], ['III/7', 1], ['III7b9', 2.5]]    # C/Bb C/B C7b9
+    - [['IV6', 1.5], ['vi-7', 2.5]]                       # Db6 F-7
+    - [['vi-7', 2], ['V/3', 2]]                           # F-7 Eb/G
+  B:
+    - [['ii-13', 1.5], ['I69', 2.5]]                      # Bb-13 Ab69
+    - [['iii-7b9', 4]]                                    # C-7b9
+    - [['ii-7', 1.5], ['vi-7', 2.5]]                      # Bb-7 F-7
+    - [['vi-7', 2], ['V/3', 2]]                           # F-7 Eb/G
+    - [['IV/5', 1.5], ['III/6', 1.5], ['III/b7', 1]]      # Db/Ab C/A C/Bb
+    - [['III/b7', 0.5], ['III/7', 1], ['III7b9', 2.5]]    # C/Bb C/B C7b9
+    - [['vi-7', 1.5], ['Imaj7#5', 2.5]]                   # F-7 Abmaj7#5
+    - [['Imaj7#5', 4]]                                    # Abmaj7#5
+  C:
+    - [['#V7alt', 1.5], ['vi-7', 2.5]]                    # E7alt F-7
+    - [['vi-7', 4]]                                       # F-7
+    - [['III7b9', 1.5], ['IVmaj13', 2.5]]                 # C7b9 Dbmaj13
+    - [['IVmaj13', 4]]                                    # Dbmaj13
+    - [['II7/3', 4]]                                      # Bb7/D
+    - [['II7/3', 4]]                                      # Bb7/D
+    - [['V7', 1.5], ['I/b7', 2.5]]                        # Eb7 Ab/Gb
+    - [['I/b7', 4]]                                       # Ab/Gb
+    - [['vi-7', 1.5], ['#V', 2], ['IV', 0.5]]             # F-7 E Db
+    - [['IV', 1.5], ['III7b9', 2.5]]                      # Db C7b9
+    - [['III7b9', 1.5], ['#IImaj13', 2.5]]                # C7b9 Bmaj13
+    - [['#IImaj13', 4]]                                   # Bmaj13
+    - [['II7', 4]]                                        # Bb7
+    - [['II7', 4]]                                        # Bb7
+    - [['V7', 1.5], ['I', 2.5]]                           # Eb7 Ab
+    - [['I', 0.5], ['i-7b6', 3.5]]                        # Ab Ab-7b6
+  D:
+    - [['I', 1.333333], ['I/3', 1.333333], ['IV', 1.333333]]# Ab Ab/C Db
+    - [['#V', 1.333333], ['#II/3', 1.333333], ['III/3', 1.333333]]# E B/D# C/E
+    - [['I/5', 1.333333], ['IV', 1.333333], ['III', 1.333333]]# Ab/Eb Db C
+    - [['VII/3', 1.333333], ['IV/5', 1.333333], ['I', 1.333333]]# G/B Db/Ab Ab
+    - [['I', 1.333333], ['I/3', 1.333333], ['IV', 1.333333]]# Ab Ab/C Db
+    - [['#V', 1.333333], ['#II/3', 1.333333], ['III/3', 1.333333]]# E B/D# C/E
+    - [['I/5', 1.333333], ['IV', 1.333333], ['III', 1.333333]]# Ab/Eb Db C
+    - [['VII/3', 1.333333], ['IV/5', 1.333333], ['I', 1.333333]]# G/B Db/Ab Ab

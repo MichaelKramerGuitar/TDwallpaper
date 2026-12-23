@@ -2,6 +2,7 @@
 uniform vec4 uNow;      // beat 0..160, seconds, drum attack, guitar/bass mids
 uniform vec4 uSet;      // affect, edges, calm, reach (bars ahead)
 uniform vec4 uVP;       // vanishing point x, y (0..1, from the bottom), wide layout 0/1, lows
+uniform vec4 uFoot;     // clip aspect (w/h), centre x, beats in the loop
 uniform vec4 uRoot, uTone1, uTone2, uTone3;
 out vec4 fragColor;
 #define RES uTDOutputInfo.res.zw

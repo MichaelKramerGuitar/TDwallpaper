@@ -1,0 +1,50 @@
+# Fall - Wayne Shorter. Changes from Michael's leadsheet (tools/make_charts.py); key-free.
+schema: tdlive-chart/0.2
+id: fall
+title: "Fall"
+composer: Wayne Shorter
+status: playable
+changes_notation: roman
+default_key: E
+tempo: { bpm: 100 }
+notes: >-
+  Home written as E for now (F#7 B7 E): Michael to say what he hears. maj7(b5) is written maj7#11.
+
+rhythm:
+  meter: { beats: 4, unit: 4 }
+  accents: [1, 3]
+  feel: straight
+
+pitch:
+  melodic_nodes: []
+  harmonies: []
+
+form:
+  sections:
+    - { name: A, shape: 4 }
+    - { name: B, shape: 4 }
+    - { name: C, shape: 4 }
+    - { name: D, shape: 4 }
+  order: [A, B, C, D]
+
+changes:
+  A:
+    - [['II7add4', 4]]                                    # F#7add4
+    - [['V7b9', 4]]                                       # B7b9
+    - [['I9sus4', 4]]                                     # E9sus4
+    - [['bImaj7#11', 4]]                                  # Ebmaj7#11
+  B:
+    - [['II7add4', 4]]                                    # F#7add4
+    - [['V7b9', 4]]                                       # B7b9
+    - [['I9sus4', 4]]                                     # E9sus4
+    - [['bImaj7#11', 4]]                                  # Ebmaj7#11
+  C:
+    - [['bVIImaj7', 4]]                                   # Dmaj7
+    - [['bVII7b9', 4]]                                    # D7b9
+    - [['biii-11', 4]]                                    # G-11
+    - [['v-9', 2], ['bIVmaj7#11', 2]]                     # B-9 Abmaj7#11
+  D:
+    - [['II7add4', 4]]                                    # F#7add4
+    - [['V7b9', 4]]                                       # B7b9
+    - [['i-11', 2], ['iv-11/2', 2]]                       # E-11 A-11/B
+    - [['iv-11/2', 4]]                                    # A-11/B
