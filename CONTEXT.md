@@ -40,7 +40,7 @@ everything in `/project1/wallpaper` (op.Wallpaper) and the window. Shaders: `mod
 - **Clock:** the timeline is the chorus (2154 frames, 30 fps, loops). `modules/tick.py` turns time into a beat through the
   beat map; sound, footage and visuals all follow the timeline, so pausing or scrubbing keeps them together.
 - **Looks:** dusk, ink, wash, echo (trails that drift outward and take the chord's colour), points (grains of light the
-  drums shake loose). Look + Blend toward + Blend; Affect 0 = near-real, .6 = the full look, 1 = the music bends the picture.
+  drums shake loose), veil (see Fall). Look + Blend toward + Blend; Affect 0 = near-real, .6 = the full look, 1 = the music bends the picture.
 - **Tour:** a new look every 8 bars. Keys in the window: 1-5, shift+1-5, Space, T.
 - **Export** (button in the window): warm-up, every frame of the chorus rendered in turn, then ffmpeg -> 1080p H.264 + the
   chorus sound in `Exports/` (local only). Picture and sound verified to start on the same frame. After recording, let
@@ -70,6 +70,18 @@ traffic with the windscreen pillar in shot, is left out), at about natural speed
 **Arc** (Claude's proposal): Ink; during the two quieter choruses (6:02-8:27) the real dusk comes through; Ink again for the melody out;
 Points and more Affect build over the letter C vamp; dusk and a fade on the last E minor.
 
+**Status: approved by Michael, 2026-12-23 ("I wouldn't change a SINGLE THING"). Don't re-render or alter it.** Export:
+`Dysphunktional_full_ink_wide_20261223_153359.mp4`. His form notes: melody, many choruses of guitar until about 6:00, Eric Wheeler's bass
+solo, the melody out at 8:27, the F minor section as a vamp to the end, a ritard, and a coda of the first four bars (he calls it out
+on the recording). What it does to him: "slow down and get pulled in".
+
+**Fall (full)**, 16:9, 0:01-8:51. The melody opens rubato (0:01-1:08, followed chord by chord with `tools/rubato.py`: both opening
+phrases broaden in the same way), eight choruses in time, two of drums (Jimmy Macbride, 6:20-7:32), the melody out, the last two bars x 8.
+Made for how he hears it: colour, melody, phrases, textures. Colours melt over seconds (`linger`), the calm centre breathes with every
+four-bar phrase (`breathe`), new look **Veil** (ink lines stay in the air in the colour of the chord they were drawn in, drift and
+fade). Only the Palisades trees (clips 04, 01, 02, 03: the densest last), at about half speed. Points for the drums; the vamp's hits (1 and
+the and of 2) strike harder each time (`hits`). `ends`: the road ahead holds the last chord instead of wrapping round.
+
 ## How a piece is described
 - `beatmaps/<id>.json`: every beat in master time, plus `segments`: a walk through the chart's form, `[first beat, beats]` or
   `{"hold": bar, "beats": n}`. So excerpts can start anywhere, and vamps, endings and repeats are exact.
@@ -90,7 +102,7 @@ copy here); `private/` is local only.
 - **Looks are switchable, not chosen yet:** a LOOK control in TouchDesigner (Dusk / Ink / Wash, plus a blend between
   them) so Michael can sample them against the music. He may want a more "affected" look: leave room for more.
 - Michael to confirm which mics were Tr1 / Tr2.
-- Michael to review the new Shorts and the first full film (does Ink hold for 11 minutes? does the arc fit?).
+- Michael to review the full Fall.
 - Next: the other full tunes. The drive is 10.8 min at natural speed.
 - Shorts over 1 min with a Content ID claim are blocked.
 
@@ -110,3 +122,4 @@ copy here); `private/` is local only.
   masters, difference -56 to -62 dB: AAC only). Cause found: TouchDesigner paused with Audio Device Out still active, holding the last
   1/30 s of sound. The speakers are now on only while the tune plays live (`export.speakers()`). `python` check: compare an export
   with its master before blaming a render.
+- **2026-12-23 - session 3.** Full Dysphunktional approved. Full Fall built: rubato map, Veil, lingering colour, breathing phrases, hits.
