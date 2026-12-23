@@ -52,26 +52,35 @@ everything in `/project1/wallpaper` (op.Wallpaper) and the window. Shaders: `mod
 - **Media** in `private/pilot/`: chorus.wav (2:26.0-3:37.8), clip12_clean_hap.mov (clip 12 without the dashboard, stretched to the
   chorus; Hap because MJPEG took ~39 ms a frame to decode), mics.json.
 
-## The Shorts
-| Tune | Excerpt (master time) | bpm | Footage | Status |
-|---|---|---|---|---|
-| Dysphunktional | 2:26.0, one chorus, 72 s | 134 | 12, Brooklyn Bridge, blue hour | posted to YouTube and Instagram, 2026-12-23 |
-| Lazy Bird | 0:00.8, melody + first solo chorus, 54 s | 286 | 13, Brooklyn Bridge, night | exported, for Michael to review |
-| Strollin' | 8:45.0, closing melody, 59.4 s | 128 | 5, GW Bridge, day | exported, for review |
-| Fall | 1:08.1, one chorus, 39 s | 97 | 3, bare trees on the Palisades | exported, for review |
-| Down | 2:06.2, one chorus, 90 s | 107 | 11, Brooklyn Bridge, first blue-hour approach | exported, for review |
+## The Shorts (excerpts chosen by Michael, 2026-12-23)
+| Tune | Excerpt (master time) | Footage | Status |
+|---|---|---|---|
+| Dysphunktional | 2:26.0, one chorus, 72 s | 12, Brooklyn Bridge, blue hour | posted to YouTube and Instagram, 2026-12-23 |
+| Lazy Bird | 2:01.7, from a bridge through two choruses of blowing to the end of the next bridge, 59.4 s | 13, Brooklyn Bridge, night | exported |
+| Strollin' | 2:59.8, one chorus, 58 s | 5, GW Bridge, day | exported |
+| Fall | 7:27.2, last 2 bars of Jimmy's drum solo, the melody out, last 2 bars x 8, 82 s | 3, bare trees, Palisades | exported; over 60 s, so check for a claim as a private upload first |
+| Down | 7:25.5, letter C bar 9, D, next chorus's A, with Alan Ferber, 53 s | 7, Harlem River Parkway (Michael's request) | exported |
 
-Standards stay under 60 s (Content ID rule above). Strollin' is 60.0 s long, so the export fades out at 59.4 (`max_seconds`).
-Excerpts were picked by Claude from how well the chart fits the recording, not by ear: Michael may swap them.
+Shorts over 60 s with an active Content ID claim are blocked: a risk for standards only.
 
-**Adding a tune:** letter changes in `tools/make_charts.py` -> `tools/beatmap.py` (finds the choruses) -> `tools/slips.py`
-(checks the grid 4 bars at a time) -> `beatmaps/<id>.json` -> `tunes.json` (clip, crop centre, vanishing point) ->
-`private/tunes/<id>.wav` + `<id>_mics.json`. The Tune menu switches everything.
-**Clips** in `private/clips/`: dashboard cropped, a 17 px median over the road area (plates), 1088x1280 H.264, ~1 ms to decode.
-Any clip stretches to any excerpt (Movie File In interpolates). When chords pass faster than 1.2 s the centre glides
-between colours; the edges keep every chord.
-**Raw = master + offset (s):** Lazy Bird 1448.99, Fall 1915.59 (recording 261218_182002); Dysphunktional 56.10,
-Strollin' 1251.80, Down 2866.29 (261218_194255). The offsets hold through each tune, so they serve the full videos too.
+## Full tunes
+**Dysphunktional (full)**, 16:9, 0:00-10:57. Form as played: eight choruses, letter C's four chords for 32 bars (9:39-10:36), the
+opening bars again, a long E minor (10:48). The drive runs once, in order, 13 clips with 2 s crossfades (clip 8, stuck in
+traffic with the windscreen pillar in shot, is left out), at about natural speed.
+**Arc** (Claude's proposal): Ink; during the two quieter choruses (6:02-8:27) the real dusk comes through; Ink again for the melody out;
+Points and more Affect build over the letter C vamp; dusk and a fade on the last E minor.
+
+## How a piece is described
+- `beatmaps/<id>.json`: every beat in master time, plus `segments`: a walk through the chart's form, `[first beat, beats]` or
+  `{"hold": bar, "beats": n}`. So excerpts can start anywhere, and vamps, endings and repeats are exact.
+- `tunes.json`: title, `drive` (clip ids in order), `crossfade`, `max_seconds`, `fade_out`, `arc` ([beat, {setting: value}]; pin a
+  setting at 0 and again just before it moves, or it creeps).
+- `clips.json`: per clip, how much height is kept (dashboard), crop centre, vanishing point, aspect.
+- `private/clips/reel.mp4` + `reel.json`: all clips in one file (19,454 frames), read by two players that crossfade.
+- **Adding a tune:** `tools/make_charts.py` -> `tools/beatmap.py` -> `tools/slips.py` -> `beatmaps/<id>.json` -> `tunes.json` ->
+  `tools/cut_media.py` (sound + mic signals; raw offsets are in the beat maps).
+- Fast chords (median under 1.2 s): the centre glides between colours; the edges keep every chord.
+- Writing big files to the computer through the sandbox is slow (~10 MB/s): let TouchDesigner start ffmpeg on Windows instead.
 
 ## Layout
 `charts/`, `beatmaps/`, `tools/`, `tests/`; `tdlive/` is a snapshot of td-live's harmony code and palette (edit there,
@@ -81,8 +90,8 @@ copy here); `private/` is local only.
 - **Looks are switchable, not chosen yet:** a LOOK control in TouchDesigner (Dusk / Ink / Wash, plus a blend between
   them) so Michael can sample them against the music. He may want a more "affected" look: leave room for more.
 - Michael to confirm which mics were Tr1 / Tr2.
-- Michael to review the four Shorts and their clicks, and to say what he hears as home in Fall (written as E for now).
-- Next, full tunes: all 14 clips slowed as in the pilot make about 18 min; or join the bridge clips into one long drive (Michael's idea: a video loop of all the crossings), then Fall. More looks: fluid (from td-live's Harmony Galaxy).
+- Michael to review the new Shorts and the first full film (does Ink hold for 11 minutes? does the arc fit?).
+- Next: the other full tunes. The drive is 10.8 min at natural speed.
 - Shorts over 1 min with a Content ID claim are blocked.
 
 ## Log
@@ -94,3 +103,6 @@ copy here); `private/` is local only.
 - **2026-12-23 - session 2.** Dysphunktional posted. Michael: personal, unpaid posts, so the Non-Commercial licence stays.
   Four more Shorts (Lazy Bird, Strollin', Fall, Down): charts, beat maps, clips, Tune menu, exports.
   Next: the full-length videos.
+- **2026-12-23 - session 2b.** Michael chose the excerpts for the four Shorts (his times matched the beat maps within half a
+  second) and Harlem River Parkway for Down. Fall: home E, but he thinks of it in colour, melody, phrases and textures. All drive
+  footage prepared as one reel; first full film (Dysphunktional, widescreen) with crossfades and an arc.
